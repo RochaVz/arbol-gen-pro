@@ -1,55 +1,36 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
+import { useSyncStatus } from '../../hooks/useSyncStatus';
+type SyncVisualStatus = 'offline' | 'synced' | 'pending' | 'syncing' | 'conflict' | 'error';
 
 interface HeaderProps extends React.HTMLAttributes<HTMLDivElement> {
   title?: string;
   subtitle?: string;
   actions?: React.ReactNode;
-  breadcrumb?: Array<{ label: string; onClick?: () => void }>;
 }
 
 export const Header = React.forwardRef<HTMLDivElement, HeaderProps>(
-  ({ className, title, subtitle, actions, breadcrumb, children, ...props }, _ref) => {
-    const [darkMode, setDarkMode] = useState(() => {
-      const stored = localStorage.getItem('dark-mode');
-      if (stored) return stored === 'true';
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    });
-    useEffect(() => {
-      document.documentElement.classList.toggle('dark', darkMode);
-      localStorage.setItem('dark-mode', darkMode.toString());
-    }, [darkMode, setDarkMode]);
+  ({ className, title, subtitle, actions, children, ...props }, _ref) => {
+    const { status, counts, online } = useSyncStatus();
+    const syncStatusMap: Record<SyncVisualStatus, string> = {
+      offline: '📡 offline',
+      synced: '✅ synced',
+      pending: '⏳ pending',
+      conflict: '⚠️ conflict',
+      error: '❌ error',
+      syncing: '♻️ syncing',
+    };
 
     return (
       <header
         className={cn(
           'sticky top-0 z-30 border-b border-slate-200 bg-white/80 backdrop-blur-md shadow-sm',
-          darkMode ? 'bg-neutral-900/80' : 'bg-white/80',
           className
         )}
         {...props}
       >
         <div className="px-4 py-3 sm:px-6 lg:px-8">
-          {/* Breadcrumb */}
-          {breadcrumb && breadcrumb.length > 0 && (
-            <nav className="flex items-center gap-2 mb-4 text-sm">
-              {breadcrumb.map((item, index) => (
-                <React.Fragment key={index}>
-                  <button
-                    onClick={item.onClick}
-                    className="text-slate-600 hover:text-slate-900 transition-colors"
-                  >
-                    {item.label}
-                  </button>
-                  {index < breadcrumb.length - 1 && (
-                    <span className="text-slate-400">/</span>
-                  )}
-                </React.Fragment>
-              ))}
-            </nav>
-          )}
-
           {/* Main header content */}
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1">
@@ -86,9 +67,24 @@ export const Header = React.forwardRef<HTMLDivElement, HeaderProps>(
                 {actions}
               </motion.div>
             )}
-          </div>
 
-          {children}
+            {/* Sync status indicator */}
+            {online && (
+              <div
+                className="flex items-center gap-2 text-sm"
+                title={status}
+              >
+                <span className="font-medium">{syncStatusMap[status]}</span>
+                {counts.total > 0 && (
+                  <span className="text-slate-500 ml-1">
+                    ({counts.pending} pending)
+                  </span>
+                )}
+              </div>
+            )}
+
+            {children}
+          </div>
         </div>
       </header>
     );

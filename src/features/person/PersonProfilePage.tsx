@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from '../../shared/components/ui/Button';
 import { Card } from '../../shared/components/ui/Card';
+import { useSyncStatus } from '../../shared/hooks/useSyncStatus';
 import type { Person } from '../../core/db';
 
 export interface PersonProfilePageProps {
@@ -51,6 +52,9 @@ export const PersonProfilePage: React.FC<PersonProfilePageProps> = ({
   onAddEvent,
   onAddDocument,
 }) => {
+  const { status: syncStatus } = useSyncStatus();
+  const hasConflict = syncStatus === 'conflict';
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-white to-neutral-100 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
@@ -65,6 +69,17 @@ export const PersonProfilePage: React.FC<PersonProfilePageProps> = ({
           <Button variant="secondary" size="md" onClick={onEdit} disabled={!onEdit}>
             ✏️ Editar perfil
           </Button>
+          {/* Indicador de conflicto sync */}
+          {hasConflict && (
+            <Button
+              variant="danger"
+              size="sm"
+              className="ml-2"
+              title="Conflicto de sincronización detectado"
+            >
+              ⚠️ Conflicto
+            </Button>
+          )}
         </div>
 
         {/* Hero Section - Perfil principal */}
