@@ -22,6 +22,8 @@ export function assertEntityIdentities(entity: Record<string, unknown>): void {
   for (const field of UUID_FIELDS) {
     const value = entity[field];
     if (value !== undefined && value !== null && value !== '') {
+      // Skip validation for 'local-user' placeholder to allow migration
+      if (value === 'local-user') continue;
       assertUuid(value, field);
     }
   }

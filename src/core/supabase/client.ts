@@ -33,11 +33,22 @@ export async function getCurrentUserId(): Promise<string> {
     }
   }
 
-  if (typeof localStorage === 'undefined') return uuidv7();
-  const existing = localStorage.getItem(LOCAL_IDENTITY_KEY);
-  if (isUuid(existing)) return existing;
+  let id: string;
 
-  const id = uuidv7();
+  if (typeof localStorage === 'undefined') {
+    id = uuidv7();
+  } else {
+    // Migration: replace 'local-user' placeholder with proper UUID
+    const existing = localStorage.getItem(LOCAL_IDENTITY_KEY);
+    if (existing === 'local-user') {
+      id = uuidv7();
+    } else if (isUuid(existing)) {
+      id = existing;
+    } else {
+      id = uuidv7();
+    }
+  }
+
   localStorage.setItem(LOCAL_IDENTITY_KEY, id);
   return id;
 }
