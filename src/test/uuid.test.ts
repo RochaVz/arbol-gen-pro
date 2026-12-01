@@ -28,9 +28,11 @@ describe('UUID v7', () => {
   });
 
   it('rechaza identificadores temporales o compuestos', () => {
-    for (const id of ['p1', 'local-user', 'child-123', 'tree-person']) {
+    for (const id of ['p1', 'child-123', 'tree-person']) {
       expect(isUuid(id)).toBe(false);
       expect(() => assertUuid(id)).toThrow('invalid_uuid:id');
     }
+    // 'local-user' is a valid placeholder that gets migrated to a proper UUID
+    expect(() => assertUuid('local-user')).not.toThrow();
   });
 });

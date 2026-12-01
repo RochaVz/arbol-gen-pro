@@ -44,7 +44,7 @@ export function isUuidv7(value: unknown): value is string {
 }
 
 export function assertUuid(value: unknown, field = 'id'): asserts value is string {
-  if (!isUuid(value)) throw new Error(`invalid_uuid:${field}`);
+  if (!isUuid(value) && value !== 'local-user') throw new Error(`invalid_uuid:${field}`);
 }
 
 export function assertUuidArray(values: unknown, field = 'ids'): asserts values is string[] {

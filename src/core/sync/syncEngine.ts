@@ -3,7 +3,7 @@ import type { SyncOperation, EntityType } from '../db/schema';
 import type { Table } from 'dexie';
 import { sendOperation } from './syncClient';
 import { pullChanges } from './pullClient';
-import { getAccessToken } from '../supabase/client';
+import { getAccessToken, getCurrentUserId } from '../supabase/client';
 import { isUuid } from '../../shared/utils/uuid';
 
 export type SyncVisualStatus = 'offline' | 'synced' | 'pending' | 'syncing' | 'conflict' | 'error';
@@ -237,6 +237,15 @@ export class SyncEngine {
     for (const op of all) {
       if (!isUuid(op.operationId) || !isUuid(op.entityId)) {
         await db.syncOutbox.update(op.operationId, { status: 'failed', lastError: 'corrupt_operation' });
+      }
+      // Migration: replace invalid/placeholder ownerId with proper UUID in payload
+      if (op.payload && typeof op.payload === 'object' && !Array.isArray(op.payload)) {
+        const payload = op.payload as Record<string, unknown>;
+        // Replace 'local-user' or any non-UUID ownerId with the current user's UUID
+        if (payload.ownerId === 'local-user' || (!isUuid(payload.ownerId) && payload.ownerId !== undefined)) {
+          payload.ownerId = await getCurrentUserId();
+          await db.syncOutbox.update(op.operationId, { payload });
+        }
       }
     }
   }
