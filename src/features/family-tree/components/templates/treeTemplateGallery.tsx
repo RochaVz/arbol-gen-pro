@@ -12,11 +12,12 @@ export type TreeStyle = {
   orientation: 'vertical' | 'horizontal' | 'radial';
 };
 
+// Simplified to 4 core styles that are easier to understand and use
 export const treeStyles: TreeStyle[] = [
   {
     id: 'classic',
     name: 'Clásico',
-    description: 'Estilo tradicional familiar con nodos redondeados y conexiones suaves',
+    description: 'Estilo tradicional con nodos redondeados',
     icon: '👴',
     colorPrimary: '#2563EB',
     colorSecondary: '#DBEAFE',
@@ -25,53 +26,9 @@ export const treeStyles: TreeStyle[] = [
     orientation: 'vertical',
   },
   {
-    id: 'horizontal',
-    name: 'Horizontal',
-    description: 'Diseño extendido horizontal para navegar entre generaciones',
-    icon: '🌐',
-    colorPrimary: '#059669',
-    colorSecondary: '#F0FDFA',
-    cardShape: 'square',
-    spacing: 'wide',
-    orientation: 'horizontal',
-  },
-  {
-    id: 'vertical',
-    name: 'Vertical',
-    description: 'Distribución vertical centrada con jerarquía clara',
-    icon: '📐',
-    colorPrimary: '#DC2626',
-    colorSecondary: '#FEE2E2',
-    cardShape: 'round',
-    spacing: 'normal',
-    orientation: 'vertical',
-  },
-  {
-    id: 'circular',
-    name: 'Circular',
-    description: 'Organización en espiral circular con nodos distribuidos armoniosamente',
-    icon: '🔄',
-    colorPrimary: '#7C3AED',
-    colorSecondary: '#EDE9FE',
-    cardShape: 'round',
-    spacing: 'normal',
-    orientation: 'radial',
-  },
-  {
-    id: 'artistic',
-    name: 'Artístico',
-    description: 'Tarjetas flexibles con líneas curvadas y colores vibrantes',
-    icon: '🎨',
-    colorPrimary: '#F59E0B',
-    colorSecondary: '#FEF3C7',
-    cardShape: 'round',
-    spacing: 'compact',
-    orientation: 'radial',
-  },
-  {
     id: 'minimalist',
     name: 'Minimalista',
-    description: 'Líneas limpias y tarjetas simples con información esencial',
+    description: 'Líneas limpias y tarjetas simples',
     icon: '✨',
     colorPrimary: '#1D4ED8',
     colorSecondary: '#EFF6FF',
@@ -80,23 +37,23 @@ export const treeStyles: TreeStyle[] = [
     orientation: 'vertical',
   },
   {
-    id: 'chronological',
-    name: 'Cronológico',
-    description: 'Organización por fechas de nacimiento y defunción',
-    icon: '📅',
-    colorPrimary: '#BE185D',
-    colorSecondary: '#FAE8FF',
-    cardShape: 'round',
-    spacing: 'normal',
-    orientation: 'vertical',
+    id: 'horizontal',
+    name: 'Horizontal',
+    description: 'Distribución extendida horizontalmente',
+    icon: '🌐',
+    colorPrimary: '#059669',
+    colorSecondary: '#F0FDFA',
+    cardShape: 'square',
+    spacing: 'wide',
+    orientation: 'horizontal',
   },
   {
-    id: 'personalized',
-    name: 'Personalizado',
-    description: 'Diseño líquido con tamaños y colores flexibles',
-    icon: '🎨',
-    colorPrimary: '#0D9488',
-    colorSecondary: '#DCFCE7',
+    id: 'radial',
+    name: 'Radial',
+    description: 'Organización en espiral alrededor del centro',
+    icon: '🔄',
+    colorPrimary: '#7C3AED',
+    colorSecondary: '#EDE9FE',
     cardShape: 'round',
     spacing: 'normal',
     orientation: 'radial',
@@ -158,19 +115,12 @@ const StyleGalleryItem: React.FC<StyleGalleryItemProps> = ({
   );
 };
 
-/** TreeTemplateGalleryProps - Props for the style gallery component */
-interface TreeTemplateGalleryProps {
+/** TreeTemplateGallery - Galería simplificada de estilos con transiciones suaves */
+export const TreeTemplateGallery: React.FC<{
   currentStyle: string;
   onStyleSelect: (styleId: string) => void;
   isTransitioning?: boolean;
-}
-
-/** TreeTemplateGallery - Galería completa de estilos con transiciones suaves */
-export const TreeTemplateGallery: React.FC<TreeTemplateGalleryProps> = ({
-  currentStyle,
-  onStyleSelect,
-  isTransitioning = false,
-}) => {
+}> = ({ currentStyle, onStyleSelect, isTransitioning = false }) => {
   const [isHover, setIsHover] = React.useState(false);
 
   return (
@@ -180,10 +130,10 @@ export const TreeTemplateGallery: React.FC<TreeTemplateGalleryProps> = ({
       onMouseLeave={() => setIsHover(false)}
     >
       <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-        🌳 Galería de Estilos
+        🌳 Estilo del árbol
       </h3>
-      <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-        Elige un estilo para ver cómo se verá tu árbol
+      <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+        Elige un estilo visual
       </p>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {treeStyles.map((style) => (

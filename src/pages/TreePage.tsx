@@ -44,6 +44,8 @@ export function TreePage() {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [selectedGeneration, setSelectedGeneration] = React.useState<number | null>(null);
   const [draftStyleId, setDraftStyleId] = React.useState('classic');
+  // appliedStyleId tracks draftStyleId for immediate style application
+  // Changes to draftStyleId from gallery selection update the visual style immediately
   const [appliedStyleId, setAppliedStyleId] = React.useState('classic');
   const [showPhotos, setShowPhotos] = React.useState(true);
   const [showDates, setShowDates] = React.useState(true);
@@ -70,7 +72,6 @@ export function TreePage() {
         const parsed = JSON.parse(saved);
         if (typeof parsed.styleId === 'string') {
           setDraftStyleId(parsed.styleId);
-          setAppliedStyleId(parsed.styleId);
         }
         setShowPhotos(parsed.showPhotos !== false);
         setShowDates(parsed.showDates !== false);
@@ -93,6 +94,11 @@ export function TreePage() {
     }
   }, [activeTreeId]);
 
+  // Sync appliedStyleId with draftStyleId for immediate style application
+  React.useEffect(() => {
+    setAppliedStyleId(draftStyleId);
+  }, [draftStyleId]);
+
   const appliedStyle = React.useMemo(
     () => treeStyles.find((style) => style.id === appliedStyleId) ?? treeStyles[0],
     [appliedStyleId]
@@ -102,7 +108,7 @@ export function TreePage() {
       addToast('Selecciona un árbol activo antes de aplicar el estilo.', 'error');
       return;
     }
-    setAppliedStyleId(draftStyleId);
+    // Save the current style preferences to localStorage
     localStorage.setItem(`tree-style:${activeTreeId}`, JSON.stringify({
       styleId: draftStyleId,
       showPhotos,
@@ -112,7 +118,7 @@ export function TreePage() {
       showGrid,
       showConnections,
     }));
-    addToast('Estilo aplicado al árbol.', 'success');
+    addToast('Estilo guardado en el árbol.', 'success');
   };
 
   const handleRestoreStyle = () => {
@@ -136,6 +142,16 @@ export function TreePage() {
       }));
     }
     addToast('Estilo restaurado.', 'success');
+  };
+
+  const resetLayout = () => {
+    // Force recomputation of layout by resetting draft style and re-applying
+    const currentStyle = appliedStyleId;
+    setDraftStyleId('classic');
+    setTimeout(() => {
+      setDraftStyleId(currentStyle);
+    }, 100);
+    addToast('Disposición restablecida.', 'info');
   };
 
   const personsInTree = React.useMemo(() => {
@@ -226,10 +242,18 @@ export function TreePage() {
               variant="primary"
               disabled={!activeTreeId}
             >
-              Aplicar estilo
+              Guardar estilo
             </Button>
             <Button onClick={handleRestoreStyle} variant="secondary">
               Restaurar
+            </Button>
+            <Button
+              onClick={resetLayout}
+              variant="ghost"
+              size="sm"
+              className="hidden sm:block"
+            >
+              Restablecer disposición
             </Button>
           </div>
         </div>
