@@ -78,7 +78,8 @@ export const FamilyNode: React.FC<NodeProps<FamilyNodeData>> = ({
         selected ? 'border-primary-500 shadow-lg scale-105' : 'border-slate-200 dark:border-slate-700',
         genderBorderColor,
         isTreeCenter && 'ring-2 ring-accent-400 ring-offset-2 dark:ring-offset-slate-900',
-        !isAlive && 'opacity-70 grayscale'
+        !isAlive && 'opacity-70 grayscale',
+        'hover:bg-opacity-90 dark:hover:bg-opacity-80'
       )}
     >
       {/* Connection Handles */}
