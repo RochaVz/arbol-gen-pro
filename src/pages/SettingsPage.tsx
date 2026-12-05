@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store';
-import { Button, Modal } from '../shared/components/ui';
+import { Button, Card, Modal } from '../shared/components/ui';
 import { useToast } from '../shared/hooks/useToast';
 import { Settings, Moon, Sun, Download, Share2, LogOut } from 'lucide-react';
 
@@ -72,6 +72,7 @@ export function SettingsPage() {
       {/* Appearance Section */}
       <section className="bg-white dark:bg-neutral-900 rounded-lg border border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
         <div>
+          <Card>
           <h2 className="text-xl font-bold text-neutral-900 dark:text-white mb-4">Apariencia</h2>
           <div className="flex items-center justify-between p-4 rounded-lg bg-neutral-50 dark:bg-neutral-800">
             <div className="flex items-center gap-3">
@@ -100,6 +101,7 @@ export function SettingsPage() {
               />
             </button>
           </div>
+</Card>
         </div>
       </section>
 
@@ -108,6 +110,8 @@ export function SettingsPage() {
         <section className="bg-white dark:bg-neutral-900 rounded-lg border border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
           <div>
             <h2 className="text-xl font-bold text-neutral-900 dark:text-white mb-4">Árbol Genealógico Activo</h2>
+          </div>
+          <Card>
             <div className="space-y-2">
               {trees.map((tree) => (
                 <div
@@ -126,14 +130,14 @@ export function SettingsPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </Card>
         </section>
       )}
 
       {/* Data Management Section */}
-      <section className="bg-white dark:bg-neutral-900 rounded-lg border border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
+      <Card>
+        <section className="bg-white dark:bg-neutral-900 rounded-lg border border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
         <h2 className="text-xl font-bold text-neutral-900 dark:text-white mb-4">Gestión de Datos</h2>
-
         <div className="space-y-3">
           {/* Export */}
           <div className="flex items-center justify-between p-4 rounded-lg bg-neutral-50 dark:bg-neutral-800">
@@ -175,12 +179,13 @@ export function SettingsPage() {
             </Button>
           </div>
         </div>
-      </section>
+</section>
+</Card>
 
       {/* Account Section */}
       <section className="bg-white dark:bg-neutral-900 rounded-lg border border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
+        <Card>
         <h2 className="text-xl font-bold text-neutral-900 dark:text-white mb-4">Cuenta</h2>
-
         <div className="space-y-3">
           {/* Logout */}
           <div className="flex items-center justify-between p-4 rounded-lg bg-neutral-50 dark:bg-neutral-800">
@@ -202,10 +207,12 @@ export function SettingsPage() {
             </Button>
           </div>
         </div>
+</Card>
       </section>
 
       {/* About Section */}
       <section className="bg-white dark:bg-neutral-900 rounded-lg border border-neutral-200 dark:border-neutral-800 p-6">
+        <Card>
         <h2 className="text-xl font-bold text-neutral-900 dark:text-white mb-4">Acerca de</h2>
         <div className="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
           <div className="flex justify-between">
@@ -221,6 +228,7 @@ export function SettingsPage() {
             <span className="font-medium">Web App (PWA)</span>
           </div>
         </div>
+        </Card>
       </section>
 
       {/* Export Modal */}

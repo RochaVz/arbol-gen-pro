@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Sidebar, Header, PageContainer } from './ui';
+import { Sidebar, Header, PageContainer, Badge } from './ui';
 import type { SidebarItem } from './ui/SidebarV2';
 import { SidebarProvider, useSidebarState } from './ui/SidebarContext';
 import { Home, Users, TreePine, ImageIcon, Settings, LogOut, Sun, Moon, HelpCircle } from 'lucide-react';
+import { useSyncStatus } from '../../shared/hooks/useSyncStatus';
 
 interface PremiumLayoutProps {
   children: React.ReactNode;
@@ -34,6 +35,15 @@ const PremiumLayoutInner: React.FC<PremiumLayoutProps> = ({ children, onLogout, 
     localStorage.setItem('color-mode', next ? 'dark' : 'light');
   };
 
+  const syncStatusMap: Record<string, string> = {
+    offline: '📡 offline',
+    synced: '✅ synced',
+    pending: '⏳ pending',
+    conflict: '⚠️ conflict',
+    error: '❌ error',
+    syncing: '♻️ syncing',
+  };
+
   const currentPath = location.pathname;
 
   const sidebarItems: SidebarItem[] = [
@@ -58,6 +68,8 @@ const PremiumLayoutInner: React.FC<PremiumLayoutProps> = ({ children, onLogout, 
     ? 'Perfil de Familiar'
     : (pageTitle[currentPath] ?? 'Árbol Gen Pro');
 
+const syncStatus = useSyncStatus();
+
   const footerContent = (
     <div className="space-y-2">
       {userEmail && (
@@ -65,9 +77,18 @@ const PremiumLayoutInner: React.FC<PremiumLayoutProps> = ({ children, onLogout, 
           <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400 truncate">{userEmail}</p>
         </div>
       )}
+      {/* Sync status indicator */}
+      {syncStatus.online && (
+        <Badge
+          variant={syncStatus.status === 'synced' ? 'success' : syncStatus.status === 'pending' ? 'warning' : syncStatus.status === 'error' ? 'danger' : 'secondary'}
+          size="sm"
+        >
+          {syncStatusMap[syncStatus.status]}
+        </Badge>
+      )}
       <button
         onClick={toggleDark}
-        className="w-full flex min-h-[48px] items-center gap-3 px-4 py-2 text-base font-semibold text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl transition-colors"
+        className="flex items-center gap-2"
       >
         {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         <span>{darkMode ? 'Modo claro' : 'Modo oscuro'}</span>

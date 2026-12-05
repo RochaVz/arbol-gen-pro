@@ -4,38 +4,10 @@ import { ReactFlowTree } from '../shared/components/ReactFlowTree';
 import { AppearanceControls } from '../features/family-tree/components/designer/appearanceControls';
 import { TreeTemplateGallery, treeStyles } from '../features/family-tree/components/templates/treeTemplateGallery';
 import { Button } from '../shared/components/ui';
+import ErrorBoundary from '../shared/components/ErrorBoundary';
 import { useToast } from '../shared/hooks/useToast';
 import { Plus } from 'lucide-react';
 import * as React from 'react';
-
-// Error Boundary component to catch and display errors
-class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean; error: Error | null }> {
-  constructor(props: any) {
-    super(props);
-    this.state = { hasError: false, error: null };
-  }
-
-  static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error };
-  }
-
-  componentDidCatch(error: Error, _errorInfo: React.ErrorInfo) {
-    console.error('Error en TreePage:', error);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return <div className="p-8 text-center bg-red-100 dark:bg-red-900 text-red-800 rounded-lg">
-        <h3 className="text-2xl font-bold mb-4">⚠️ Error en la Galería</h3>
-        <p className="mb-4">Ocurrió un error al renderizar el árbol genealógico.</p>
-        <button onClick={() => window.location.reload()} className="btn-reload mt-4">
-          Recargar Página
-        </button>
-      </div>;
-    }
-    return this.props.children;
-  }
-}
 
 export function TreePage() {
   const navigate = useNavigate();

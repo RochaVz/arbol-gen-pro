@@ -15,3 +15,4 @@ export { Skeleton, SkeletonCard, Toast } from './FeedbackV2';
 export { Sidebar } from './SidebarV2';
 export type { SidebarItem } from './SidebarV2';
 export { Header, PageContainer } from './HeaderV2';
+export { EmptyState } from './EmptyState';
