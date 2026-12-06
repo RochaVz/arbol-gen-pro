@@ -36,6 +36,7 @@ interface ReactFlowTreeProps {
   showRelationships?: boolean;
   showGrid?: boolean;
   showConnections?: boolean;
+style?: React.CSSProperties;
 }
 
 interface FamilyNodeData {
@@ -127,6 +128,7 @@ const ReactFlowTreeContent: React.FC<ReactFlowTreeProps> = ({
   showRelationships = true,
   showGrid = false,
   showConnections = true,
+  style = { minHeight: '420px', minWidth: '100%' }
 }) => {
   // Safely generate nodes from persons with error handling
   const initialNodes: Node<FamilyNodeData>[] = useMemo(() => {
@@ -456,6 +458,7 @@ const ReactFlowTreeContent: React.FC<ReactFlowTreeProps> = ({
         edgeTypes={EDGE_TYPES}
         onNodeClick={onNodeClickHandler}
         fitView
+        style={style}
       >
         {showGrid && (
           <Background
