@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar, Header, PageContainer, Badge } from './ui';
 import type { SidebarItem } from './ui/SidebarV2';
 import { SidebarProvider, useSidebarState } from './ui/SidebarContext';
-import { Home, Users, TreePine, ImageIcon, Settings, LogOut, Sun, Moon, HelpCircle } from 'lucide-react';
+import { Home, Users, TreePine, ImageIcon, Settings, LogOut, Sun, Moon, HelpCircle, Shield } from 'lucide-react';
 import { useSyncStatus } from '../../shared/hooks/useSyncStatus';
 
 interface PremiumLayoutProps {
@@ -53,12 +53,16 @@ const PremiumLayoutInner: React.FC<PremiumLayoutProps> = ({ children, onLogout, 
     { id: '/photos', label: 'Fotografías', icon: <ImageIcon className="w-5 h-5" />, active: currentPath === '/photos', onClick: () => navigate('/photos') },
     { id: '/settings', label: 'Configuración', icon: <Settings className="w-5 h-5" />, active: currentPath === '/settings', onClick: () => navigate('/settings') },
     { id: '/help', label: 'Ayuda', icon: <HelpCircle className="w-5 h-5" />, active: currentPath === '/help', onClick: () => navigate('/help') },
+{ id: '/family', label: 'Mi Familia', icon: <Users className="w-5 h-5" />, active: currentPath === '/family', onClick: () => navigate('/family') },
+    { id: '/heraldry', label: 'Escudo Familiar', icon: <Shield className="w-5 h-5" />, active: currentPath === '/heraldry', onClick: () => navigate('/heraldry') },
+    { id: '/photos', label: 'Fotografías', icon: <ImageIcon className="w-5 h-5" />, active: currentPath === '/photos', onClick: () => navigate('/photos') },
   ];
 
   const pageTitle: Record<string, string> = {
     '/': 'Panel de Control',
     '/tree': 'Árbol Genealógico',
     '/family': 'Mi Familia',
+    '/heraldry': 'Escudo Familiar',
     '/photos': 'Fotografías',
     '/settings': 'Configuración',
     '/help': 'Ayuda',

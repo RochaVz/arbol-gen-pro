@@ -1,7 +1,8 @@
 import { Dexie, type Table } from 'dexie';
 import type {
   Tree, Person, Relationship, Event, Photo, SyncOperation,
-  TreeMembership, TreeInvitation, PhotoBlob, AuditLogEntry, ChangeLog
+  TreeMembership, TreeInvitation, PhotoBlob, AuditLogEntry, ChangeLog,
+  FamilyHeraldry
 } from './schema';
 
 import { uuidv7 } from '../../shared/utils/uuid';
@@ -13,6 +14,7 @@ export class Database extends Dexie {
   declare relationships: Table<Relationship, string>;
   declare events: Table<Event, string>;
   declare photos: Table<Photo, string>;
+  declare familyHeraldry: Table<FamilyHeraldry, string>;
   declare syncOutbox: Table<SyncOperation, string>;
   get syncOperations(): Table<SyncOperation, string> {
     return this.syncOutbox;
@@ -34,6 +36,7 @@ export class Database extends Dexie {
       relationships: 'id, treeId, deletedAt',
       events: 'id, treeId, deletedAt',
       photos: 'id, treeId, personId, deletedAt',
+      familyHeraldry: 'id, familyTreeId, generationStatus, isCover',
       syncOutbox: 'operationId, status, [entityType+entityId], createdAt',
       treeMemberships: 'id, treeId, userId',
       treeInvitations: 'id, treeId',
@@ -46,6 +49,7 @@ export class Database extends Dexie {
       relationships: 'id, treeId, deletedAt',
       events: 'id, treeId, deletedAt',
       photos: 'id, treeId, personId, deletedAt',
+      familyHeraldry: 'id, familyTreeId, generationStatus, isCover',
       syncOutbox: 'operationId, status, [entityType+entityId], createdAt',
       treeMemberships: 'id, treeId, userId',
       treeInvitations: 'id, treeId',
@@ -59,6 +63,7 @@ export class Database extends Dexie {
       relationships: 'id, treeId, deletedAt',
       events: 'id, treeId, deletedAt',
       photos: 'id, treeId, personId, deletedAt',
+      familyHeraldry: 'id, familyTreeId, generationStatus, isCover',
       syncOutbox: 'operationId, status, [entityType+entityId], createdAt',
       treeMemberships: 'id, treeId, userId',
       treeInvitations: 'id, treeId',
@@ -73,6 +78,7 @@ export class Database extends Dexie {
       relationships: 'id, treeId, deletedAt',
       events: 'id, treeId, deletedAt',
       photos: 'id, treeId, personId, deletedAt',
+      familyHeraldry: 'id, familyTreeId, generationStatus, isCover',
       syncOutbox: 'operationId, status, [entityType+entityId], createdAt',
       treeMemberships: 'id, treeId, userId',
       treeInvitations: 'id, treeId',
@@ -89,6 +95,7 @@ export class Database extends Dexie {
       relationships: 'id, treeId, deletedAt',
       events: 'id, treeId, deletedAt',
       photos: 'id, treeId, personId, deletedAt',
+      familyHeraldry: 'id, familyTreeId, generationStatus, isCover',
       syncOutbox: 'operationId, status, [entityType+entityId], createdAt',
       treeMemberships: 'id, treeId, userId',
       treeInvitations: 'id, treeId',
@@ -114,6 +121,7 @@ export class Database extends Dexie {
       relationships: 'id, treeId, deletedAt',
       events: 'id, treeId, deletedAt',
       photos: 'id, treeId, personId, deletedAt',
+      familyHeraldry: 'id, familyTreeId, generationStatus, isCover',
       syncOutbox: 'operationId, status, [entityType+entityId], createdAt',
       treeMemberships: 'id, treeId, userId',
       treeInvitations: 'id, treeId',
@@ -152,6 +160,15 @@ export class Database extends Dexie {
         };
       });
     }
+
+    // Family heraldry hooks
+    this.familyHeraldry.hook('creating', (_primKey, obj) => {
+      const now = Date.now();
+      if (!obj.id) obj.id = uuidv7();
+      obj.createdAt = obj.createdAt ?? now;
+      obj.updatedAt = now;
+      obj.generationStatus = obj.generationStatus ?? 'idle';
+    });
 
     this.syncOutbox.hook('creating', (_primKey, operation) => {
       assertOperationIdentities(operation);

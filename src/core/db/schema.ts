@@ -183,6 +183,24 @@ export interface AuditLogEntry extends BaseEntity {
   payload?: Record<string, unknown> | null;
 }
 
+// Family Heraldry - Escudo familiar generado con IA
+export interface FamilyHeraldry extends BaseEntity {
+  familyTreeId: string;
+  familyName: string;
+  surnames: string[]; // Apellidos identificados
+  imageUrl?: string; // URL de la imagen generada (optimized)
+  imageProvider?: string; // Proveedor de IA utilizado
+  imagePrompt?: string; // Prompt utilizado para la generación
+  motto?: string; // Lema familiar
+  historicalDescription?: string; // Descripción histórica artística
+  artisticDescription?: string; // Descripción artística
+  symbolism?: string; // Simbología utilizada
+  colors?: string; // Colores utilizados (JSON string)
+  generationStatus: 'idle' | 'analyzing' | 'generating' | 'processing' | 'completed' | 'failed';
+  isCover: boolean; // Si es el escudo principal del árbol
+  treeName?: string; // Nombre del árbol asociado
+}
+
 // Photo blobs - Local image data (optimized versions)
 export interface PhotoBlob extends BaseEntity {
   photoId: string;

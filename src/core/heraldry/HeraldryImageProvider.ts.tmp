@@ -1,0 +1,8 @@
+  /** 
+ * Proveedor gratuito y ligero - Sin API keys necesarias
+ * Proporciona descripciones heráldicas básicas para demostración y testing
+ */
+class FreeHeraldryProvider extends BaseHeraldryImageProvider {
+  async _generateCoatOfArms(_config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
+    const surnames = _config.surnames || ['Desconocido'];
+    const familyName = _config.familyName || 'Familia';
