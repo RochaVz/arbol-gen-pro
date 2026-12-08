@@ -1,7 +1,7 @@
 import React from "react";
 import type { Person } from '../../../core/db/schema';
 import { Card } from '../../../shared/components/ui/Card';
-import { Avatar } from '../../../shared/components/ui/Avatar';
+import { PremiumAvatar } from '../../../shared/components/ui/PremiumAvatar';
 import { Button } from '../../../shared/components/ui/Button';
 
 export interface PersonHeaderProps {
@@ -46,7 +46,7 @@ export const PersonHeader = React.forwardRef<
         elevated
         radius="xl"
         className={`
-          bg-surface-elevated border border-parchment shadow-xl
+          bg-bg-card border-border/80 shadow-premium
           overflow-hidden relative ${className}
         `.trim()}
       >
@@ -77,12 +77,12 @@ export const PersonHeader = React.forwardRef<
           <div className="flex flex-col sm:flex-row sm:items-start gap-6 sm:gap-8">
             {/* Avatar + nombre */}
             <div className="flex-shrink-0 sm:flex-shrink-0">
-              <Avatar
+              <PremiumAvatar
                 src={photoUrl}
                 name={`${person.firstName} ${person.lastName ?? ''}`}
                 size="lg"
                 deceased={deceased}
-                className="ring-4 ring-surface ring-offset-2 ring-offset-parchment shadow-lg"
+                className="ring-4 ring-bg-card ring-offset-2 ring-offset-bg-card shadow-lg"
               />
             </div>
 

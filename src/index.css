@@ -24,7 +24,7 @@ html, body {
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-bg-primary text-fg-primary antialiased;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -38,15 +38,15 @@ html, body {
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 3px solid rgba(212, 165, 116, 0.72);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
 
   a {
-    @apply text-primary-600 no-underline transition-colors duration-200;
+    @apply text-fg-secondary no-underline transition-colors duration-200;
 
     &:hover {
-      @apply text-primary-700 underline;
+      @apply text-fg-primary underline;
     }
   }
 
@@ -56,14 +56,14 @@ html, body {
   }
 
   ::-webkit-scrollbar-track {
-    @apply bg-slate-100;
+    @apply bg-bg-panel;
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-slate-300 rounded;
+    @apply bg-bg-card rounded;
 
     &:hover {
-      @apply bg-slate-400;
+      @apply bg-bg-card;
     }
   }
 }
@@ -79,14 +79,14 @@ html, body {
   }
 
   .glass-effect {
-    @apply bg-white/80 backdrop-blur-md;
+    @apply bg-bg-card/80 backdrop-blur-xl border border-border-light;
   }
 
   .gradient-primary {
-    @apply bg-gradient-to-r from-primary-600 to-primary-700;
+    @apply bg-gradient-to-r from-primary to-primary/80;
   }
 
   .gradient-secondary {
-    @apply bg-gradient-to-r from-secondary-600 to-secondary-700;
+    @apply bg-gradient-to-r from-accent to-accent/80;
   }
 }

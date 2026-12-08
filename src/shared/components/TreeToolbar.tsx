@@ -61,7 +61,7 @@ export const TreeToolbar: React.FC<TreeToolbarProps> = ({
     <>
       <div
         className={cn(
-          'bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 shadow-sm',
+          'bg-bg-card border-border/80 shadow-sm',
           className
         )}
       >
@@ -79,7 +79,7 @@ export const TreeToolbar: React.FC<TreeToolbarProps> = ({
                 className={cn(
                   'w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700',
                   'bg-white dark:bg-slate-800 text-slate-900 dark:text-white',
-                  'placeholder-slate-500 dark:placeholder-slate-400',
+                  'placeholder-text-secondary',
                   'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
                   'transition-colors'
                 )}
@@ -102,8 +102,8 @@ export const TreeToolbar: React.FC<TreeToolbarProps> = ({
                 className={cn(
                   'flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors',
                   showFilters
-                    ? 'bg-primary-50 dark:bg-primary-950 border-primary-200 dark:border-primary-700 text-primary-700 dark:text-primary-300'
-                    : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    ? 'bg-primary/10 text-primary border-primary border-primary/20 hover:bg-primary/15'
+                    : 'border-border/30 hover:bg-bg-card/50'
                 )}
               >
                 <Filter className="w-4 h-4" />
@@ -115,7 +115,7 @@ export const TreeToolbar: React.FC<TreeToolbarProps> = ({
                 onClick={handleLayoutToggle}
                 className={cn(
                   'flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors',
-                  'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  'border-border/30 hover:bg-bg-card/50'
                 )}
                 title={`Cambiar a layout ${currentLayout === 'horizontal' ? 'vertical' : 'horizontal'}`}
               >
@@ -150,7 +150,7 @@ export const TreeToolbar: React.FC<TreeToolbarProps> = ({
                 transition={{ duration: 0.2 }}
                 className="overflow-hidden"
               >
-                <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
+                <div className="pt-2 border-t border-border/30">
                   <div className="flex flex-wrap gap-2">
                     {/* All generations button */}
                     <button

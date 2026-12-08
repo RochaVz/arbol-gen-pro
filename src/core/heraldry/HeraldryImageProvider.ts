@@ -5,7 +5,7 @@
  * El frontend depende de esta interfaz, no de implementaciones específicas.
  * El backend es responsable de invocar el proveedor real y manejar API keys.
  */
-export type HeraldryGenerationStatus = | 'idle' | 'analyzing' | 'generating' | 'processing' | 'completed' | 'failed';
+export type HeraldryGenerationStatus = 'idle' | 'analyzing' | 'generating' | 'processing' | 'completed' | 'failed';
 export interface HeraldryGenerationResult {
   success: boolean;
   imageUrl?: string;
@@ -35,7 +35,7 @@ export interface HeraldryImageProvider {
 /**
  * Opciones de proveedor de IA
  */
-export type IAProviderType = | 'openai' | 'anthropic' | 'google-vertex' | 'azure-openai' | 'custom';
+export type IAProviderType = 'openai' | 'anthropic' | 'google-vertex' | 'azure-openai' | 'custom';
 export interface ProviderConfiguration {
   provider: IAProviderType;
   apiKey?: string;

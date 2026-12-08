@@ -1,12 +1,12 @@
 
 /* ==========================================================================
-   ARBOL-GEN-PRO — Design System Tokens (FASE 2)
+   ARBOL-GEN-PRO — Design System Tokens (PREMIUM MODERN MINIMALIST)
    Paleta: Verde Bosque + Dorado Cálido + Carbón + Grises WCAG AA Compliant
    ========================================================================== */
 
 :root {
   /* ── PRIMARY: Verde Bosque (Confianza, Naturaleza, Herencia) ── */
-  --color-primary: #2D5A3D;
+  --color-primary: #3B82F6;
   --color-primary-50: #F0F4F2;
   --color-primary-100: #D4E4D9;
   --color-primary-200: #A8CCAD;
@@ -20,7 +20,7 @@
   --color-primary-inverse: #FFFFFF;
 
   /* ── ACCENT: Dorado Cálido (Fotografías, Herencia, Calidez) ── */
-  --color-accent: #D4A574;
+  --color-accent: #8B5CF6;
   --color-accent-50: #FEF7F0;
   --color-accent-100: #F5DEBD;
   --color-accent-500: #D4A574;
@@ -32,48 +32,52 @@
   --color-accent-inverse: #1A1A1A;
 
   /* ── NEUTRAL: Grises (Estructura, Separación, Texto) ── */
-  --color-neutral-50: #FAFAF8;
-  --color-neutral-100: #F5F5F2;
-  --color-neutral-200: #E8E8E5;
-  --color-neutral-300: #D4D4D0;
-  --color-neutral-400: #AAB8B8;
-  --color-neutral-500: #7A8080;
-  --color-neutral-800: #252A2A;
-  --color-neutral-950: #0F1111;
-  --color-neutral-600: #5A6A6A;
-  --color-neutral-700: #3A4A4A;
-  --color-neutral-900: #1A1A1A;
+  --color-neutral-50: #F8FAFC;
+  --color-neutral-100: #F1F5F9;
+  --color-neutral-200: #E2E8F0;
+  --color-neutral-300: #CBD5E1;
+  --color-neutral-400: #94A3B8;
+  --color-neutral-500: #64748B;
+  --color-neutral-800: #1E293B;
+  --color-neutral-950: #020617;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-900: #0F172A;
 
   /* ── SEMANTIC: Estados ── */
-  --color-success: #059669;
-  --color-warning: #D97706;
-  --color-error: #DC2626;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
   --color-info: #0891B2;
 
   /* ── TEXT: Textos (WCAG AA Compliant min 4.5:1) ── */
   --color-text-primary: #1A1A1A;
   --color-text-secondary: #5A6A6A;
   --color-text-tertiary: #9CA3A3;
-  --color-text-inverse: #FAFAF8;
+  --color-text-inverse: #F8FAFC;
+--color-ink: var(--color-text-primary);
+--color-paper: var(--color-bg-primary);
+--color-wood: var(--color-accent);
   --color-text-on-primary: #FFFFFF;
   --color-text-on-accent: #1A1A1A;
 
   /* ── BACKGROUNDS ── */
-  --color-bg-primary: #FAFAF8;
-  --color-bg-secondary: #F5F5F2;
-  --color-bg-elevated: #FFFFFF;
-  --color-bg-overlay: rgba(26, 26, 26, 0.5);
+  --color-bg-primary: #0F172A;
+  --color-bg-panel: #1E293B;
+  --color-bg-card: #334155;
+  --color-bg-overlay: rgba(15, 23, 42, 0.5);
 
   /* ── BORDERS ── */
-  --color-border: #E8E8E5;
-  --color-border-strong: #D4D4D0;
+  --color-border: #1E293B;
+  --color-border-strong: #334155;
 
   /* ── SHADOW SYSTEM (Elevación) ── */
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+--shadow-premium: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 
   /* ── SPACING (4px base) ── */
   --space-0: 0;
@@ -85,11 +89,19 @@
   --space-8: 2rem;      /* 32px */
   --space-10: 2.5rem;   /* 40px */
   --space-12: 3rem;     /* 48px */
+--space-16: 4rem;     /* 64px */
+--space-20: 5rem;
+--space-24: 6rem;
+--space-32: 8rem;
   --space-16: 4rem;     /* 64px */
 
   /* ── CONTAINERS ── */
   --container-xs: 576px;
   --container-sm: 640px;
+--container-md: 768px;
+--container-lg: 1024px;
+--container-xl: 1280px;
+--container-2xl: 1536px;
   --container-md: 768px;
   --container-lg: 1024px;
   --container-xl: 1280px;
@@ -100,19 +112,21 @@
   --padding-sm: 1rem;
   --padding-md: 1.5rem;
   --padding-lg: 2rem;
+--padding-xl: 2.5rem;
 
   /* ── RADIUS (Suave pero definido) ── */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
   --radius-full: 9999px;
 
   /* ── TRANSITIONS ── */
-  --transition-fast: 150ms ease-in-out;
-  --transition-normal: 200ms ease-in-out;
-  --transition-slow: 300ms ease-in-out;
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+--transition-premium: 400ms cubic-bezier(0.4, 0, 0.2, 1);
 
   /* ── Z-INDEX ── */
   --z-hide: -1;
@@ -135,27 +149,29 @@
   --color-surface-elevated: var(--color-bg-elevated);
   --color-border-legacy: var(--color-border);
   --color-wood: var(--color-primary);
+--color-wood-warm: var(--color-accent);
 
   /* ── VIDA Y SINCRONIZACIÓN ── */
-  --color-life-alive: #059669;
-  --color-life-deceased: #9CA3A3;
-  --color-life-unknown: #9CA3A3;
+  --color-life-alive: #22C55E;
+  --color-life-deceased: #64748B;
+  --color-life-unknown: #94A3B8;
   --color-sync-synced: #059669;
-  --color-sync-pending: #D97706;
-  --color-sync-error: #DC2626;
-  --color-sync-offline: #9CA3A3;
+  --color-sync-pending: #F59E0B;
+  --color-sync-error: #EF4444;
+  --color-sync-offline: #94A3B8;
 }
 
 /* ── Dark mode ── */
 .dark {
-  --color-bg-primary: #1A1A1A;
-  --color-bg-secondary: #2D2D2D;
-  --color-bg-elevated: #3A3A3A;
-  --color-text-primary: #FAFAF8;
-  --color-text-secondary: #D4D4D0;
-  --color-text-tertiary: #9CA3A3;
-  --color-border: #3A4A4A;
-  --color-border-strong: #5A6A6A;
+  --color-bg-primary: #0F172A;
+  --color-bg-panel: #1E293B;
+  --color-bg-card: #334155;
+  --color-bg-elevated: #1E293B;
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #94A3B8;
+  --color-text-tertiary: #64748B;
+  --color-border: #1E293B;
+  --color-border-strong: #334155;
 }
 
 /* ── Utilidades de accesibilidad ── */

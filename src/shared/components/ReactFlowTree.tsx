@@ -431,10 +431,10 @@ const ReactFlowTreeContent: React.FC<ReactFlowTreeProps> = ({
         )}
       >
         <div className="text-center p-6 max-w-md">
-          <div className="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-2">
+          <div className="text-lg font-semibold text-fg-primary mb-2">
             No hay datos para mostrar
           </div>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-fg-muted dark:text-slate-400">
             No hay miembros de la familia o relaciones para visualizar el árbol genealógico.
           </p>
         </div>
@@ -445,7 +445,7 @@ const ReactFlowTreeContent: React.FC<ReactFlowTreeProps> = ({
   return (
     <div
       className={cn(
-        'w-full h-full bg-gradient-to-br from-slate-50 dark:from-slate-900 to-slate-100 dark:to-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden',
+        'w-full h-full bg-bg-primary rounded-lg overflow-hidden',
         className
       )}
     >

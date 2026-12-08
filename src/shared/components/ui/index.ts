@@ -4,6 +4,8 @@ export { Card, CardHeader, CardBody, CardFooter, Card as CardV2 } from './CardV2
 export { Input, Input as InputV2 } from './InputV2';
 export { Avatar } from './Avatar';
 export type { AvatarProps } from './Avatar';
+export { PremiumAvatar } from './PremiumAvatar';
+export type { PremiumAvatarProps } from './PremiumAvatar';
 export { Timeline } from './Timeline';
 export type { TimelineProps, TimelineItem } from './Timeline';
 export { Modal } from './Modal';

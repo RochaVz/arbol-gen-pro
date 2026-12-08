@@ -1,0 +1,204 @@
+../AppData/Roaming/Code/User/History/-2cd1a25a/hjw3.ts(18,1): error TS1005: '}' expected.
+../AppData/Roaming/Code/User/History/-2cd1a25a/SljB.ts(29,4): error TS1005: '}' expected.
+../AppData/Roaming/Code/User/History/-2cd1a25a/xMIp.ts(25,3): error TS1005: '}' expected.
+../AppData/Roaming/Code/User/History/-2cd1a25a/yQje.ts(25,1): error TS1005: '}' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/0lFg.ts(38,8): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/0lFg.ts(39,38): error TS1441: Cannot start a function call in a type annotation.
+../AppData/Roaming/Code/User/History/-2ee9699e/0lFg.ts(39,63): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/0lFg.ts(39,65): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/Code/User/History/-2ee9699e/0lFg.ts(39,70): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/0lFg.ts(40,6): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/0lFg.ts(41,3): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/0lFg.ts(42,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/9q8D.ts(34,7): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/9q8D.ts(34,8): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/9q8D.ts(35,38): error TS1441: Cannot start a function call in a type annotation.
+../AppData/Roaming/Code/User/History/-2ee9699e/9q8D.ts(35,63): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/9q8D.ts(35,65): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/Code/User/History/-2ee9699e/9q8D.ts(35,70): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/9q8D.ts(36,6): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/9q8D.ts(37,3): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/9q8D.ts(38,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/ByFH.ts(40,7): error TS1003: Identifier expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/ByFH.ts(40,8): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/ByFH.ts(41,38): error TS1441: Cannot start a function call in a type annotation.
+../AppData/Roaming/Code/User/History/-2ee9699e/ByFH.ts(41,63): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/ByFH.ts(41,65): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/Code/User/History/-2ee9699e/ByFH.ts(41,70): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/ByFH.ts(42,6): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/ByFH.ts(43,3): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/ByFH.ts(44,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/dFil.ts(41,12): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/dFil.ts(47,3): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/dFil.ts(49,1): error TS1005: '}' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/jnex.ts(40,8): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/jnex.ts(41,38): error TS1441: Cannot start a function call in a type annotation.
+../AppData/Roaming/Code/User/History/-2ee9699e/jnex.ts(41,63): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/jnex.ts(41,65): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/Code/User/History/-2ee9699e/jnex.ts(41,70): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/jnex.ts(42,6): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/jnex.ts(43,3): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/jnex.ts(44,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/q7Og.ts(41,12): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/q7Og.ts(47,3): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/q7Og.ts(48,1): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/q7Og.ts(48,2): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/q7Og.ts(49,1): error TS1005: '}' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/qb2K.ts(31,3): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/Code/User/History/-2ee9699e/qb2K.ts(31,8): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/qb2K.ts(31,19): error TS1181: Array element destructuring pattern expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/qb2K.ts(31,31): error TS1005: ')' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/qb2K.ts(31,32): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/qb2K.ts(32,8): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/qb2K.ts(34,5): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/qb2K.ts(34,6): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/qb2K.ts(35,3): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/qb2K.ts(36,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/RU9U.ts(39,8): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/RU9U.ts(40,38): error TS1441: Cannot start a function call in a type annotation.
+../AppData/Roaming/Code/User/History/-2ee9699e/RU9U.ts(40,63): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/RU9U.ts(40,65): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/Code/User/History/-2ee9699e/RU9U.ts(40,70): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/RU9U.ts(41,6): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/RU9U.ts(42,3): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/RU9U.ts(43,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/y9jL.ts(41,12): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/y9jL.ts(44,7): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/y9jL.ts(45,12): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/y9jL.ts(46,5): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/y9jL.ts(46,6): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/y9jL.ts(48,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/ZG6m.ts(38,8): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/ZG6m.ts(39,38): error TS1441: Cannot start a function call in a type annotation.
+../AppData/Roaming/Code/User/History/-2ee9699e/ZG6m.ts(39,63): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/ZG6m.ts(39,65): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/Code/User/History/-2ee9699e/ZG6m.ts(39,70): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/ZG6m.ts(40,6): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/ZG6m.ts(41,3): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2ee9699e/ZG6m.ts(42,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2f963be0/84zf.tsx(216,9): error TS2657: JSX expressions must have one parent element.
+../AppData/Roaming/Code/User/History/-2f963be0/84zf.tsx(290,19): error TS17002: Expected corresponding JSX closing tag for 'div'.
+../AppData/Roaming/Code/User/History/-2f963be0/84zf.tsx(325,9): error TS1005: ')' expected.
+../AppData/Roaming/Code/User/History/-2f963be0/84zf.tsx(326,5): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/-2f963be0/84zf.tsx(327,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2f963be0/FPkb.tsx(216,9): error TS2657: JSX expressions must have one parent element.
+../AppData/Roaming/Code/User/History/-2f963be0/FPkb.tsx(290,19): error TS17002: Expected corresponding JSX closing tag for 'div'.
+../AppData/Roaming/Code/User/History/-2f963be0/FPkb.tsx(325,9): error TS1005: ')' expected.
+../AppData/Roaming/Code/User/History/-2f963be0/FPkb.tsx(326,5): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/-2f963be0/FPkb.tsx(327,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2f963be0/fYKx.tsx(216,9): error TS2657: JSX expressions must have one parent element.
+../AppData/Roaming/Code/User/History/-2f963be0/fYKx.tsx(290,19): error TS17002: Expected corresponding JSX closing tag for 'div'.
+../AppData/Roaming/Code/User/History/-2f963be0/fYKx.tsx(325,9): error TS1005: ')' expected.
+../AppData/Roaming/Code/User/History/-2f963be0/fYKx.tsx(326,5): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/-2f963be0/fYKx.tsx(327,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-2f963be0/KfiS.tsx(289,24): error TS2657: JSX expressions must have one parent element.
+../AppData/Roaming/Code/User/History/-2f963be0/KfiS.tsx(289,270): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?
+../AppData/Roaming/Code/User/History/-2f963be0/KfiS.tsx(290,39): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/-2f963be0/KfiS.tsx(290,40): error TS1161: Unterminated regular expression literal.
+../AppData/Roaming/Code/User/History/-2f963be0/KfiS.tsx(300,13): error TS1005: '}' expected.
+../AppData/Roaming/Code/User/History/-2f963be0/S7cr.tsx(216,9): error TS2657: JSX expressions must have one parent element.
+../AppData/Roaming/Code/User/History/-2f963be0/S7cr.tsx(292,19): error TS17002: Expected corresponding JSX closing tag for 'div'.
+../AppData/Roaming/Code/User/History/-2f963be0/S7cr.tsx(327,9): error TS1005: ')' expected.
+../AppData/Roaming/Code/User/History/-2f963be0/S7cr.tsx(328,5): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/-2f963be0/S7cr.tsx(329,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-3a45ad15/Yi1w.tsx(248,1): error TS1160: Unterminated template literal.
+../AppData/Roaming/Code/User/History/-49832c04/sKcq.tsx(17,5): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/-55e8b97c/rOEX.ts(5,6): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(1,1): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(1,5): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(2,1): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(2,6): error TS1127: Invalid character.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(2,12): error TS1127: Invalid character.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(2,20): error TS1127: Invalid character.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(2,40): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(4,16): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(4,20): error TS1146: Declaration expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(4,23): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(5,10): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(5,39): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(5,47): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(7,40): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(7,44): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(7,55): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(7,67): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(9,1): error TS1003: Identifier expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(9,13): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(13,7): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(13,9): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-636039eb/0NQV.tsx(13,15): error TS1003: Identifier expected.
+../AppData/Roaming/Code/User/History/-636039eb/3XiD.tsx(131,3): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/-636039eb/3XiD.tsx(483,9): error TS1005: ')' expected.
+../AppData/Roaming/Code/User/History/-636039eb/g3o5.tsx(131,3): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/-636039eb/g3o5.tsx(483,9): error TS1005: ')' expected.
+../AppData/Roaming/Code/User/History/-636039eb/H7Vr.tsx(131,3): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/-636039eb/oUp2.tsx(437,9): error TS1005: ')' expected.
+../AppData/Roaming/Code/User/History/-6e0278ce/5vwk.tsx(1,6): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/-6e0278ce/5vwk.tsx(2,6): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/-6e0278ce/5vwk.tsx(3,2): error TS1003: Identifier expected.
+../AppData/Roaming/Code/User/History/-6e0278ce/5vwk.tsx(4,13): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-6e0278ce/5vwk.tsx(4,30): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-6e0278ce/5vwk.tsx(4,42): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-6e0278ce/5vwk.tsx(4,55): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-6e0278ce/5vwk.tsx(4,67): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/-6e0278ce/5vwk.tsx(5,6): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/-6e0278ce/5vwk.tsx(5,8): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/Code/User/History/-6e0278ce/5vwk.tsx(6,6): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/3acf50f5/8MPJ.tsx(83,5): error TS1005: ')' expected.
+../AppData/Roaming/Code/User/History/3acf50f5/HXId.tsx(50,13): error TS2657: JSX expressions must have one parent element.
+../AppData/Roaming/Code/User/History/3acf50f5/HXId.tsx(76,9): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/3acf50f5/HXId.tsx(77,5): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/3acf50f5/HXId.tsx(78,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/3f1fad60/Hb4g.ts(10,5): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/3f1fad60/OvfR.ts(10,5): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/3f1fad60/t06V.ts(10,5): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/3f721e1a/jfWj.tsx(51,45): error TS1003: Identifier expected.
+../AppData/Roaming/Code/User/History/49065c74/o0fp.tsx(63,20): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/49065c74/o0fp.tsx(63,27): error TS1109: Expression expected.
+../AppData/Roaming/Code/User/History/49065c74/o0fp.tsx(63,85): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/49065c74/o0fp.tsx(63,87): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/49065c74/o0fp.tsx(67,8): error TS1472: 'catch' or 'finally' expected.
+../AppData/Roaming/Code/User/History/49065c74/o0fp.tsx(83,7): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/49065c74/o0fp.tsx(93,3): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/49065c74/o0fp.tsx(93,4): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/49065c74/o0fp.tsx(93,8): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/49065c74/o0fp.tsx(271,1): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/4fd00052/R7Wm.ts(270,1): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/4fd00052/R7Wm.ts(305,1): error TS1005: '}' expected.
+../AppData/Roaming/Code/User/History/4fd00052/TmDC.ts(50,1): error TS1131: Property or signature expected.
+../AppData/Roaming/Code/User/History/4fd00052/TmDC.ts(269,1): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+../AppData/Roaming/Code/User/History/4fd00052/TmDC.ts(303,1): error TS1005: '}' expected.
+../AppData/Roaming/Code/User/History/50b801d3/sWUe.tsx(261,2): error TS1005: ')' expected.
+../AppData/Roaming/Code/User/History/50b801d3/sWUe.tsx(263,20): error TS1005: '}' expected.
+../AppData/Roaming/Code/User/History/681bea50/2Yel.ts(26,23): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/681bea50/2Yel.ts(26,34): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/681bea50/2Yel.ts(28,14): error TS1005: ':' expected.
+../AppData/Roaming/Code/User/History/681bea50/2Yel.ts(28,52): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/681bea50/2Yel.ts(30,3): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/681bea50/Dcd5.ts(26,23): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/681bea50/Dcd5.ts(26,34): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/681bea50/Dcd5.ts(28,14): error TS1005: ':' expected.
+../AppData/Roaming/Code/User/History/681bea50/Dcd5.ts(28,52): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/681bea50/Dcd5.ts(30,3): error TS1128: Declaration or statement expected.
+../AppData/Roaming/Code/User/History/681bea50/i6As.ts(7,5): error TS1005: '}' expected.
+../AppData/Roaming/Code/User/History/681bea50/s6yO.ts(26,23): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/681bea50/s6yO.ts(26,34): error TS1005: ';' expected.
+../AppData/Roaming/Code/User/History/681bea50/s6yO.ts(28,14): error TS1005: ':' expected.
+../AppData/Roaming/Code/User/History/681bea50/s6yO.ts(28,52): error TS1005: ',' expected.
+../AppData/Roaming/Code/User/History/681bea50/s6yO.ts(30,3): error TS1128: Declaration or statement expected.
+../AppData/Roaming/JetBrains/PyCharm2025.2/plugins/javascript-plugin/jsLanguageServicesImpl/external/es2019decorators.d.ts(1,9): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/JetBrains/PyCharm2025.2/plugins/javascript-plugin/jsLanguageServicesImpl/external/es2019decorators.d.ts(1,32): error TS1005: ',' expected.
+../AppData/Roaming/JetBrains/PyCharm2025.2/plugins/javascript-plugin/jsLanguageServicesImpl/external/es2019decorators.d.ts(1,52): error TS1146: Declaration expected.
+../AppData/Roaming/JetBrains/PyCharm2025.2/plugins/javascript-plugin/jsLanguageServicesImpl/external/es2019decorators.d.ts(2,9): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/JetBrains/PyCharm2025.2/plugins/javascript-plugin/jsLanguageServicesImpl/external/es2019decorators.d.ts(2,37): error TS1005: ',' expected.
+../AppData/Roaming/JetBrains/PyCharm2025.2/plugins/javascript-plugin/jsLanguageServicesImpl/external/es2019decorators.d.ts(2,75): error TS1146: Declaration expected.
+../AppData/Roaming/JetBrains/PyCharm2025.2/plugins/javascript-plugin/jsLanguageServicesImpl/external/es2019decorators.d.ts(3,9): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/JetBrains/PyCharm2025.2/plugins/javascript-plugin/jsLanguageServicesImpl/external/es2019decorators.d.ts(3,39): error TS1005: ',' expected.
+../AppData/Roaming/JetBrains/PyCharm2025.2/plugins/javascript-plugin/jsLanguageServicesImpl/external/es2019decorators.d.ts(3,96): error TS1146: Declaration expected.
+../AppData/Roaming/JetBrains/PyCharm2025.2/plugins/javascript-plugin/jsLanguageServicesImpl/external/es2019decorators.d.ts(4,9): error TS1434: Unexpected keyword or identifier.
+../AppData/Roaming/JetBrains/PyCharm2025.2/plugins/javascript-plugin/jsLanguageServicesImpl/external/es2019decorators.d.ts(4,35): error TS1005: ',' expected.
+../AppData/Roaming/JetBrains/PyCharm2025.2/plugins/javascript-plugin/jsLanguageServicesImpl/external/es2019decorators.d.ts(4,73): error TS1146: Declaration expected.
+src/core/heraldry/HeraldryImageProvider.ts(50,1): error TS1131: Property or signature expected.
+src/core/heraldry/HeraldryImageProvider.ts(269,1): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+src/core/heraldry/HeraldryImageProvider.ts(303,1): error TS1005: '}' expected.
+../FamilyNode_temp.tsx(57,34): error TS1109: Expression expected.
+../FamilyNode_temp.tsx(57,41): error TS1003: Identifier expected.
