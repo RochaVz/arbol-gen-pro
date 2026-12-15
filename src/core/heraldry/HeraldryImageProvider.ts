@@ -263,11 +263,11 @@ class CustomHeraldryProvider extends BaseHeraldryImageProvider {
   }
 
   /** 
- * Proveedor gratuito y ligero - Sin API keys necesarias
+ /** * Proveedor gratuito y ligero - Sin API keys necesarias
  * Proporciona descripciones heráldicas básicas para demostración y testing
  */
 class FreeHeraldryProvider extends BaseHeraldryImageProvider {
-  async _generateCoatOfArms(_config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
+  async generateCoatOfArms(_config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
     const surnames = _config.surnames || ['Desconocido'];
     const familyName = _config.familyName || 'Familia';
     
@@ -284,11 +284,11 @@ class FreeHeraldryProvider extends BaseHeraldryImageProvider {
     };
   }
 
-  async _regenerateCoatOfArms(_previousResult: HeraldryGenerationResult, _config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
-    return this._generateCoatOfArms(_config);
+  async regenerateCoatOfArms(_previousResult: HeraldryGenerationResult, _config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
+    return this.generateCoatOfArms(_config);
   }
 
-  async _getGenerationStatus(_generationId: string): Promise<{
+  async getGenerationStatus(_generationId: string): Promise<{
     status: HeraldryGenerationStatus;
     progress?: number;
     error?: string;
@@ -296,7 +296,7 @@ class FreeHeraldryProvider extends BaseHeraldryImageProvider {
     return { status: 'idle', progress: 0 };
   }
 
-  protected _handleError(_error: any): string {
+  protected handleError(_error: any): string {
     return 'Error en el proveedor de IA personalizado.';
   }
 }

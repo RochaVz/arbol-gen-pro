@@ -1,6 +1,50 @@
+vi.mock('../../store', () => ({
+  useAppStore: () => ({
+    trees: [],
+    persons: [],
+    relationships: [],
+    events: [],
+    photos: [],
+    personPhotoUrls: {},
+    activeTreeId: '',
+    loading: false,
+    error: null,
+    canUndo: false,
+    canRedo: false,
+    undo: () => null,
+    redo: () => null,
+    setActiveTreeId: () => {},
+    load: async () => {},
+    addParent: async () => {},
+    addChild: async () => {},
+  }),
+}))
+
+vi.mock('../../store', () => ({
+  useAppStore: () => ({
+    trees: [],
+    persons: [],
+    relationships: [],
+    events: [],
+    photos: [],
+    personPhotoUrls: {},
+    activeTreeId: '',
+    loading: false,
+    error: null,
+    canUndo: false,
+    canRedo: false,
+    undo: () => null,
+    redo: () => null,
+    setActiveTreeId: () => {},
+    load: async () => {},
+    addParent: async () => {},
+    addChild: async () => {},
+  }),
+}))
+
 import { render, screen, fireEvent } from '@testing-library/react'
 import { PersonNode } from '../features/person/components/PersonNode'
-import { Person } from '../features/person/types'
+import type { Person } from '../features/person/types'
 
 describe('PersonNode Premium Component', () => {
   const mockPerson: Person = {
@@ -33,11 +77,11 @@ describe('PersonNode Premium Component', () => {
   })
 
   test('emits onSelect when clicked', () => {
-    const handleSelect = jest.fn()
-    render(<PersonNode person={mockPerson} onSelect={handleSelect} />)
-    const container = screen.getByRole('heading', { level: 3 })
+    const onSelect = vi.fn()
+    render(<PersonNode person={mockPerson} onSelect={onSelect} />)
+    const container = screen.getByRole('heading', { level: 3, name: 'Carlos Rocha' })
     fireEvent.click(container)
-    expect(handleSelect).toHaveBeenCalledWith('1')
+    expect(onSelect).toHaveBeenCalledWith('1')
   })
 
   test('applies correct CSS classes for premium styling', () => {
@@ -64,7 +108,7 @@ describe('PersonNode Premium Component', () => {
     render(<PersonNode person={deceasedPerson} onSelect={() => {}} />)
     const deathText = screen.getByText('1950 - 2020')
     expect(deathText).toBeInTheDocument()
-    
+
     const warningBadge = screen.getByText('⚰️ Fallecido')
     expect(warningBadge).toBeInTheDocument()
   })
@@ -78,18 +122,18 @@ describe('PersonNode Premium Component', () => {
     }
 
     render(<PersonNode person={personWithPhoto} onSelect={() => {}} />)
-    const avatarImg = screen.getByRole('img', { 
+    const avatarImg = screen.getByRole('img', {
       name: 'Laura Muñoz foto familiar',
-      tagName: 'IMG'
+      tagName: 'IMG',
     })
     expect(avatarImg.src).toContain('photo.jpg')
   })
 
   test('renders tags as chips', () => {
     render(<PersonNode person={mockPerson} onSelect={() => {}} />)
-    const tagChips = screen.getAllByRole('span', { 
+    const tagChips = screen.getAllByRole('span', {
       attribute: 'class',
-      contains: 'rounded-full'
+      contains: 'rounded-full',
     })
     expect(tagChips.length).toBe(2) // 2 tags: 'fundador', 'padre'
   })

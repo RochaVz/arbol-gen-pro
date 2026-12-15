@@ -268,7 +268,7 @@ class CustomHeraldryProvider extends BaseHeraldryImageProvider {
  * Proporciona descripciones her├íldicas b├ísicas para demostraci├│n y testing
  */
 class FreeHeraldryProvider extends BaseHeraldryImageProvider {
-  async _generateCoatOfArms(_config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
+  async generateCoatOfArms(_config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
     const surnames = _config.surnames || ['Desconocido'];
     const familyName = _config.familyName || 'Familia';
     
@@ -301,3 +301,4 @@ class FreeHeraldryProvider extends BaseHeraldryImageProvider {
     return 'Error en el proveedor de IA personalizado.';
   }
 }
+
