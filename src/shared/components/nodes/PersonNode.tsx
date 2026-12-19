@@ -1,7 +1,8 @@
 import React from "react";
 import { cn } from "../../utils/cn";
 import { PremiumAvatar } from "../../components/ui/PremiumAvatar";
-import { formatLifeDates, getPlace } from "../person/components/PersonHeader";
+import { formatLifeDates, getPlace } from "../../features/person/components/PersonHeader";
+import type { Person } from "../../core/db/schema";
 
 /**
  * PersonNode für ReactFlow - Puente que adapta el premium PersonNode
@@ -10,13 +11,10 @@ import { formatLifeDates, getPlace } from "../person/components/PersonHeader";
  * Mantiene compatibilidad con la estructura de datos de FamilyNode
  * mientras usa el diseño premium de PersonNode.
  */
-export const ReactFlowPersonNode: React.FC = ({
-  data,
-  selected,
-}: {
+export const ReactFlowPersonNode: React.FC<{
   data: {
     label: string;
-    person: import("../../core/db").Person;
+    person: Person;
     photoUrl?: string;
     isAlive: boolean;
     isTreeCenter: boolean;
@@ -27,8 +25,12 @@ export const ReactFlowPersonNode: React.FC = ({
     visualStyle?: any;
   };
   selected: boolean;
+}> = ({
+  data,
+  selected,
 }) => {
-  const { label, person, photoUrl, isAlive, isTreeCenter, generation, showPhotos, showDates, showLabels, visualStyle } = data;
+  const { label, person, photoUrl, showPhotos, showDates, showLabels, generation } = data;
+  const place = getPlace(person);
 
   // Determinar el texto del estado
   const statusText = person.lifeStatus === "alive" ? "🟢 Vivo" : "⚰️ Fallecido";

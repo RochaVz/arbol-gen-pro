@@ -12,7 +12,7 @@ export interface PersonHeaderProps {
   className?: string;
 }
 
-function formatLifeDates(p: Person): string {
+export function formatLifeDates(p: Person): string {
   const birth = p.birthDate?.year ? String(p.birthDate.year) : '—';
   const death = p.deathDate?.year ? String(p.deathDate.year) : '—';
   if (p.lifeStatus === 'deceased' && p.deathDate?.year) {
@@ -24,7 +24,7 @@ function formatLifeDates(p: Person): string {
   return `${birth} – ?`;
 }
 
-function getPlace(p: Person): string {
+export function getPlace(p: Person): string {
   const place = p.birthplace || p.deathPlace;
   if (!place?.name) return '—';
   const parts = [place.city, place.region, place.country].filter(Boolean);

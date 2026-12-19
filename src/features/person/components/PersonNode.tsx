@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { PremiumAvatar } from "../../../shared/components/ui/PremiumAvatar";
 import { Button } from "../../../shared/components/ui/Button";
-import { useAppStore } from "../../store";
+import { usePersonStore } from "../../core/db/personStore";
 import { formatLifeDates, getPlace } from "./PersonHeader";
 
 /**
@@ -38,7 +38,7 @@ export const PersonNode: React.FC<PersonNodeProps> = ({
   className = "",
 }) => {
   const [isHover, setIsHover] = useState(false);
-  const { selectPerson } = useAppStore();
+  const { selectPerson } = usePersonStore();
 
   const lifeText = formatLifeDates(person);
   const place = getPlace(person);

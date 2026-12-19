@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { Search } from "lucide-react";
-import { useAppStore } from "../../store";
+import { cn } from "../utils/cn";
 import { PremiumAvatar } from "../components/ui/PremiumAvatar";
 import { Button } from "../components/ui/Button";
 
@@ -51,7 +50,7 @@ const BreadCrumb = ({
       ))}
     </nav>
   );
-});
+};
 
 /**
  * UserMenu — Menú desplegable del usuario.
@@ -102,7 +101,7 @@ const ToolbarActions = ({
     <div className="flex items-center gap-2">
       {onImportGEDCOM && (
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           onClick={onImportGEDCOM}
           className="py-1 px-3 text-sm"
@@ -111,7 +110,7 @@ const ToolbarActions = ({
         </Button>
       )}
       {onExport && (
-        <Button variant="outline" size="sm" onClick={onExport} className="py-1 px-3 text-sm">
+        <Button variant="secondary" size="sm" onClick={onExport} className="py-1 px-3 text-sm">
           📤 Exportar
         </Button>
       )}
@@ -122,7 +121,7 @@ const ToolbarActions = ({
       )}
     </div>
   );
-});
+};
 
 /**
  * PremiumHeader — Header principal premium estilo Notion.
@@ -137,9 +136,6 @@ export const PremiumHeader: React.FC<PremiumHeaderProps> = ({
   userName,
   className = "",
 }) => {
-  const [showMenu, setShowMenu] = useState(false);
-  const { selectPerson } = useAppStore();
-
   return (
     <header
       className={cn(
@@ -180,15 +176,17 @@ export const PremiumHeader: React.FC<PremiumHeaderProps> = ({
             />
 
             {/* Menú de usuario */}
-            <UserMenu
-              userName={userName || "Usuario"}
-              onLogout={onLogout}
-            />
+            {onLogout && (
+              <UserMenu
+                userName={userName || "Usuario"}
+                onLogout={onLogout}
+              />
+            )}
           </div>
         </div>
       </div>
     </header>
   );
-});
+};
 
 PremiumHeader.displayName = "PremiumHeader";

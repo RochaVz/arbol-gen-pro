@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { cn } from "./utils/cn";
+import { cn } from "../utils/cn";
 import {
   Calendar,
   Users,
@@ -42,9 +42,8 @@ const SidebarToggle = ({
           : "text-muted-foreground hover:text-fg-primary hover:bg-bg-card/50 hover:scale-101"
       )}
       aria-pressed={isActive}
-      role="toggle"
     >
-      <icon className="w-4 h-4 mb-1" />
+      {icon}
       <span className="text-xs font-medium capitalize">{label}</span>
     </button>
   );
@@ -63,7 +62,7 @@ const SidebarSection = ({
       {title}
     </p>
   );
-});
+};
 
 /**
  * PremiumSidebar — Sidebar moderno con toggles tipo botón premium.
@@ -78,13 +77,14 @@ const SidebarSection = ({
  * - Estados hover con escala 1.01
  */
 export const PremiumSidebar: React.FC = () => {
+  const [activeId, setActiveId] = useState<string | null>(null);
   const toggles = [
-    { id: "1", icon: <Calendar className="w-4 h-4" />, label: "Fechas", active: false },
-    { id: "2", icon: <Users className="w-4 h-4" />, label: "Relaciones", active: false },
-    { id: "3", icon: <Tag className="w-4 h-4" />, label: "Etiquetas", active: false },
-    { id: "4", icon: <Brush className="w-4 h-4" />, label: "Temas", active: false },
-    { id: "5", icon: <Dna className="w-4 h-4" />, label: "ADN", active: false },
-    { id: "6", icon: <Settings className="w-4 h-4" />, label: "Configuración", active: false },
+    { id: "1", icon: <Calendar className="w-4 h-4" />, label: "Fechas" },
+    { id: "2", icon: <Users className="w-4 h-4" />, label: "Relaciones" },
+    { id: "3", icon: <Tag className="w-4 h-4" />, label: "Etiquetas" },
+    { id: "4", icon: <Brush className="w-4 h-4" />, label: "Temas" },
+    { id: "5", icon: <Dna className="w-4 h-4" />, label: "ADN" },
+    { id: "6", icon: <Settings className="w-4 h-4" />, label: "Configuración" },
   ];
 
   return (
@@ -95,12 +95,8 @@ export const PremiumSidebar: React.FC = () => {
           key={toggle.id}
           icon={toggle.icon}
           label={toggle.label}
-          isActive={toggle.active}
-          onToggle={() => {
-            // Toggle logic - marcar el seleccionado, desmarcar otros
-            toggles.forEach((t) => (t.active = t.id === toggle.id));
-            // Aquí iría la lógica para mostrar/ocultar secciones del árbol
-          }}
+          isActive={activeId === toggle.id}
+          onToggle={() => setActiveId(activeId === toggle.id ? null : toggle.id)}
         />
       ))}
       <SidebarSection title="Más opciones" />
@@ -109,15 +105,12 @@ export const PremiumSidebar: React.FC = () => {
           key={toggle.id}
           icon={toggle.icon}
           label={toggle.label}
-          isActive={toggle.active}
-          onToggle={() => {
-            // Toggle logic
-            toggles.forEach((t) => (t.active = t.id === toggle.id));
-          }}
+          isActive={activeId === toggle.id}
+          onToggle={() => setActiveId(activeId === toggle.id ? null : toggle.id)}
         />
       ))}
     </div>
   );
-});
+};
 
 PremiumSidebar.displayName = "PremiumSidebar";

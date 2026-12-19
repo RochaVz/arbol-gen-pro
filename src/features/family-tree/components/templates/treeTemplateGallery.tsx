@@ -12,7 +12,7 @@ export type TreeStyle = {
   orientation: 'vertical' | 'horizontal' | 'radial';
 };
 
-// Simplified to 4 core styles that are easier to understand and use
+// Simplified to 8 styles for full gallery coverage
 export const treeStyles: TreeStyle[] = [
   {
     id: 'classic',
@@ -54,6 +54,51 @@ export const treeStyles: TreeStyle[] = [
     icon: '🔄',
     colorPrimary: '#7C3AED',
     colorSecondary: '#EDE9FE',
+    cardShape: 'round',
+    spacing: 'normal',
+    orientation: 'radial',
+  },
+  // Additional styles for complete gallery
+  {
+    id: 'cardinal',
+    name: 'Cardinal',
+    description: 'Nodos cuadrados con espaciado compacto',
+    icon: '📐',
+    colorPrimary: '#DC2626',
+    colorSecondary: '#FECACA',
+    cardShape: 'square',
+    spacing: 'compact',
+    orientation: 'vertical',
+  },
+  {
+    id: 'expansive',
+    name: 'Expansivo',
+    description: 'Espacio amplio entre tarjetas para mayor legibilidad',
+    icon: '📏',
+    colorPrimary: '#0891B2',
+    colorSecondary: '#DFFAFF',
+    cardShape: 'round',
+    spacing: 'wide',
+    orientation: 'vertical',
+  },
+  {
+    id: 'compact',
+    name: 'Compacto',
+    description: 'Máxima densidad de información en espacio reducido',
+    icon: '🗜️',
+    colorPrimary: '#B45309',
+    colorSecondary: '#FDE68A',
+    cardShape: 'square',
+    spacing: 'compact',
+    orientation: 'horizontal',
+  },
+  {
+    id: 'elegant',
+    name: 'Elegante',
+    description: 'Estilo refinado con detalles sutiles',
+    icon: '✨',
+    colorPrimary: '#8B5CF6',
+    colorSecondary: '#E9D8FD',
     cardShape: 'round',
     spacing: 'normal',
     orientation: 'radial',
