@@ -1,173 +1,57 @@
+import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store';
-import { ReactFlowTree } from '../shared/components/ReactFlowTree';
-import { AppearanceControls } from '../features/family-tree/components/designer/appearanceControls';
-import { TreeTemplateGallery, treeStyles } from '../features/family-tree/components/templates/treeTemplateGallery';
+import { HeirloomTree } from '../features/family-tree/components/HeirloomTree';
 import { Button } from '../shared/components/ui';
 import ErrorBoundary from '../shared/components/ErrorBoundary';
-import { useToast } from '../shared/hooks/useToast';
-import { Plus } from 'lucide-react';
-import * as React from 'react';
+import { Plus, Search } from 'lucide-react';
 
 export function TreePage() {
   const navigate = useNavigate();
-  const { addToast } = useToast();
-  const { persons, relationships, personPhotoUrls, activeTreeId } = useAppStore();
+  const { persons, relationships, personPhotoUrls, activeTreeId, trees } = useAppStore();
   const [searchTerm, setSearchTerm] = React.useState('');
-  const [selectedGeneration, setSelectedGeneration] = React.useState<number | null>(null);
-  const [draftStyleId, setDraftStyleId] = React.useState('classic');
-  // appliedStyleId tracks draftStyleId for immediate style application
-  // Changes to draftStyleId from gallery selection update the visual style immediately
-  const [appliedStyleId, setAppliedStyleId] = React.useState('classic');
-  const [showPhotos, setShowPhotos] = React.useState(true);
-  const [showDates, setShowDates] = React.useState(true);
-  const [showRelationships, setShowRelationships] = React.useState(true);
-  const [showLabels, setShowLabels] = React.useState(true);
-  const [showGrid, setShowGrid] = React.useState(false);
-  const [showConnections, setShowConnections] = React.useState(true);
 
-  React.useEffect(() => {
-    if (!activeTreeId) {
-      setDraftStyleId('classic');
-      setAppliedStyleId('classic');
-      setShowPhotos(true);
-      setShowDates(true);
-      setShowRelationships(true);
-      setShowLabels(true);
-      setShowGrid(false);
-      setShowConnections(true);
-      return;
-    }
-    try {
-      const saved = localStorage.getItem(`tree-style:${activeTreeId}`);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed.styleId === 'string') {
-          setDraftStyleId(parsed.styleId);
-        }
-        setShowPhotos(parsed.showPhotos !== false);
-        setShowDates(parsed.showDates !== false);
-        setShowRelationships(parsed.showRelationships !== false);
-        setShowLabels(parsed.showLabels !== false);
-        setShowGrid(parsed.showGrid === true);
-        setShowConnections(parsed.showConnections !== false);
-      } else {
-        setDraftStyleId('classic');
-        setAppliedStyleId('classic');
-        setShowPhotos(true);
-        setShowDates(true);
-        setShowRelationships(true);
-        setShowLabels(true);
-        setShowGrid(false);
-        setShowConnections(true);
-      }
-    } catch (error) {
-      console.error('[TreePage] No se pudo cargar el estilo guardado:', error);
-    }
-  }, [activeTreeId]);
-
-  // Sync appliedStyleId with draftStyleId for immediate style application
-  React.useEffect(() => {
-    setAppliedStyleId(draftStyleId);
-  }, [draftStyleId]);
-
-  const appliedStyle = React.useMemo(
-    () => treeStyles.find((style) => style.id === appliedStyleId) ?? treeStyles[0],
-    [appliedStyleId]
+  const activeTree = React.useMemo(
+    () =>
+      trees.find((t) => t.id === activeTreeId && !t.deletedAt) ??
+      trees.find((t) => !t.deletedAt),
+    [trees, activeTreeId]
   );
-  const handleApplyStyle = () => {
-    if (!activeTreeId) {
-      addToast('Selecciona un árbol activo antes de aplicar el estilo.', 'error');
-      return;
-    }
-    // Save the current style preferences to localStorage
-    localStorage.setItem(`tree-style:${activeTreeId}`, JSON.stringify({
-      styleId: draftStyleId,
-      showPhotos,
-      showDates,
-      showRelationships,
-      showLabels,
-      showGrid,
-      showConnections,
-    }));
-    addToast('Estilo guardado en el árbol.', 'success');
-  };
-
-  const handleRestoreStyle = () => {
-    setDraftStyleId('classic');
-    setAppliedStyleId('classic');
-    setShowPhotos(true);
-    setShowDates(true);
-    setShowRelationships(true);
-    setShowLabels(true);
-    setShowGrid(false);
-    setShowConnections(true);
-    if (activeTreeId) {
-      localStorage.setItem(`tree-style:${activeTreeId}`, JSON.stringify({
-        styleId: 'classic',
-        showPhotos: true,
-        showDates: true,
-        showRelationships: true,
-        showLabels: true,
-        showGrid: false,
-        showConnections: true,
-      }));
-    }
-    addToast('Estilo restaurado.', 'success');
-  };
-
-  const resetLayout = () => {
-    // Force recomputation of layout by resetting draft style and re-applying
-    const currentStyle = appliedStyleId;
-    setDraftStyleId('classic');
-    setTimeout(() => {
-      setDraftStyleId(currentStyle);
-    }, 100);
-    addToast('Disposición restablecida.', 'info');
-  };
 
   const personsInTree = React.useMemo(() => {
-    let filtered = activeTreeId
+    const base = activeTreeId
       ? persons.filter((p) => p.treeId === activeTreeId && !p.deletedAt)
       : persons.filter((p) => !p.deletedAt);
 
-    // Apply search filter
-    if (searchTerm.trim()) {
-      const term = searchTerm.toLowerCase();
-      filtered = filtered.filter((p) =>
-        `${p.firstName} ${p.lastName}`.toLowerCase().includes(term)
-      );
-    }
+    if (!searchTerm.trim()) return base;
+    const term = searchTerm.toLowerCase();
+    return base.filter((p) =>
+      `${p.firstName} ${p.lastName || ''}`.toLowerCase().includes(term)
+    );
+  }, [persons, activeTreeId, searchTerm]);
 
-    // Apply generation filter
-    if (selectedGeneration !== null) {
-      filtered = filtered.filter((p) => p.generation === selectedGeneration);
-    }
+  const filteredRelationships = React.useMemo(() => {
+    const base = activeTreeId
+      ? relationships.filter((r) => r.treeId === activeTreeId && !r.deletedAt)
+      : relationships.filter((r) => !r.deletedAt);
 
-    return filtered;
-  }, [persons, activeTreeId, searchTerm, selectedGeneration]);
-
-  const relationshipsInTree = activeTreeId
-    ? relationships.filter((r) => r.treeId === activeTreeId && !r.deletedAt)
-    : relationships.filter((r) => !r.deletedAt);
-
-  // Filter relationships to only include persons in current filtered tree
-  const filteredRelationships = relationshipsInTree.filter(
-    (r) =>
-      personsInTree.some((p) => p.id === r.person1Id) &&
-      personsInTree.some((p) => p.id === r.person2Id)
-  );
+    return base.filter(
+      (r) =>
+        personsInTree.some((p) => p.id === (r.person1Id ?? r.personId)) &&
+        personsInTree.some((p) => p.id === (r.person2Id ?? r.relativeId))
+    );
+  }, [relationships, activeTreeId, personsInTree]);
 
   const treeCenterId = personsInTree[0]?.id;
 
   if (persons.filter((p) => !p.deletedAt).length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 gap-6">
-        <p className="text-neutral-600 dark:text-neutral-400 text-lg">
-          No tienes árboles creados aún.
+      <div className="flex flex-col items-center justify-center py-24 gap-6 text-center">
+        <p className="text-fg-secondary text-lg">
+          Aún no hay familiares registrados en este álbum.
         </p>
         <Button onClick={() => navigate('/')} variant="primary" icon={<Plus className="w-5 h-5" />}>
-          Crear primer árbol
+          Comenzar mi árbol familiar
         </Button>
       </div>
     );
@@ -175,106 +59,54 @@ export function TreePage() {
 
   return (
     <ErrorBoundary>
-      <div className="flex flex-col h-[calc(100vh-14rem)] min-h-[520px] gap-0 bg-slate-100">
-      {/* Header with info */}
-      <div className="px-4 py-4 border-b border-slate-200 dark:border-slate-700">
-        <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">
-          Tu Árbol Genealógico
-        </h2>
-        <p className="text-neutral-600 dark:text-neutral-400">
-          {personsInTree.length} de {persons.filter((p) => !p.deletedAt).length} miembros
-          {selectedGeneration !== null && ` · Gen ${selectedGeneration}`}
-        </p>
-      </div>
-
-      {/* Appearance and style selection */}
-      <div className="px-4 py-2 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm">
-        <div className="flex items-center gap-2">
-          <AppearanceControls
-            showPhotos={showPhotos}
-            showDates={showDates}
-            showRelationships={showRelationships}
-            showLabels={showLabels}
-            showGrid={showGrid}
-            showConnections={showConnections}
-            onShowPhotosChange={setShowPhotos}
-            onShowDatesChange={setShowDates}
-            onShowRelationshipsChange={setShowRelationships}
-            onShowLabelsChange={setShowLabels}
-            onShowGridChange={setShowGrid}
-            onShowConnectionsChange={setShowConnections}
-          />
-          <TreeTemplateGallery
-            currentStyle={draftStyleId}
-            onStyleSelect={setDraftStyleId}
-          />
-          <div className="ml-auto flex shrink-0 flex-col gap-2">
-            <Button
-              onClick={handleApplyStyle}
-              variant="primary"
-              disabled={!activeTreeId}
-            >
-              Guardar estilo
-            </Button>
-            <Button onClick={handleRestoreStyle} variant="secondary">
-              Restaurar
-            </Button>
-            <Button
-              onClick={resetLayout}
-              variant="ghost"
-              size="sm"
-              className="hidden sm:block"
-            >
-              Restablecer disposición
-            </Button>
+      <div className="flex flex-col min-h-[calc(100vh-9rem)] rounded-2xl overflow-hidden border border-border bg-bg-primary">
+        {/* Buscador y botón simple (no se imprimen) */}
+        <div className="px-4 py-3 bg-bg-card border-b border-border flex flex-wrap items-center justify-between gap-3 no-print">
+          <div className="relative flex-1 min-w-[220px] max-w-sm">
+            <Search className="w-4 h-4 text-fg-secondary absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Buscar un familiar por nombre..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-border bg-bg-primary text-fg-primary text-sm focus:outline-none focus:border-accent-500"
+            />
           </div>
+
+          {treeCenterId && (
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => navigate(`/person/${treeCenterId}`)}
+              icon={<Plus className="w-4 h-4" />}
+            >
+              Agregar familiar o recuerdo
+            </Button>
+          )}
+        </div>
+
+        <div className="flex-1">
+          {personsInTree.length === 0 ? (
+            <div className="py-20 text-center space-y-4">
+              <p className="text-fg-secondary text-base">
+                No encontramos a nadie con ese nombre.
+              </p>
+              <Button variant="secondary" onClick={() => setSearchTerm('')}>
+                Mostrar todo el árbol
+              </Button>
+            </div>
+          ) : (
+            <HeirloomTree
+              treeName={activeTree?.name || 'Nuestra Familia'}
+              persons={personsInTree}
+              relationships={filteredRelationships}
+              photos={personPhotoUrls}
+              treeCenterId={treeCenterId}
+              onSelectPerson={(personId) => navigate(`/person/${personId}`)}
+            />
+          )}
         </div>
       </div>
-
-      {/* Tree visualization - flexed to fill remaining space */}
-      <div className="flex-1 min-h-[420px] overflow-hidden">
-        {personsInTree.length === 0 ? (
-          <div className="w-full h-full flex items-center justify-center bg-slate-50 dark:bg-slate-900">
-            <div className="text-center">
-              <p className="text-neutral-600 dark:text-neutral-400 mb-4">
-                {searchTerm || selectedGeneration !== null
-                  ? 'No hay miembros que coincidan con los filtros.'
-                  : 'No hay árbol disponible'}
-              </p>
-              {(searchTerm || selectedGeneration !== null) && (
-                <Button
-                  onClick={() => {
-                    setSearchTerm('');
-                    setSelectedGeneration(null);
-                  }}
-                  variant="primary"
-                  size="lg"
-                >
-                  Limpiar filtros
-                </Button>
-              )}
-            </div>
-          </div>
-        ) : (
-          <ReactFlowTree
-            persons={personsInTree}
-            relationships={filteredRelationships}
-            photos={personPhotoUrls}
-            treeCenterId={treeCenterId}
-            onNodeClick={(personId) => navigate(`/person/${personId}`)}
-            layout={appliedStyle.orientation === 'radial' ? 'horizontal' : appliedStyle.orientation}
-            visualStyle={appliedStyle}
-            showPhotos={showPhotos}
-            showDates={showDates}
-            showLabels={showLabels}
-            showRelationships={showRelationships}
-            showGrid={showGrid}
-            showConnections={showConnections}
-            className="rounded-none"
-          />
-        )}
-      </div>
-    </div>
     </ErrorBoundary>
   );
 }

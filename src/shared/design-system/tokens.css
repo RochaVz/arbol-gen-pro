@@ -1,204 +1,65 @@
-
-/* ==========================================================================
-   ARBOL-GEN-PRO — Design System Tokens (PREMIUM MODERN MINIMALIST)
-   Paleta: Verde Bosque + Dorado Cálido + Carbón + Grises WCAG AA Compliant
-   ========================================================================== */
-
 :root {
-  /* ── PRIMARY: Verde Bosque (Confianza, Naturaleza, Herencia) ── */
-  --color-primary: #3B82F6;
-  --color-primary-50: #F0F4F2;
-  --color-primary-100: #D4E4D9;
-  --color-primary-200: #A8CCAD;
+  --font-sans-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif-titles: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-serif-content: 'Merriweather', Georgia, serif;
+
+  /* Paleta Vintage: Pergamino, Marfil, Verde Bosque y Dorado Antiguo */
+  --color-primary: #2D5A3D;
+  --color-primary-50: #F2F6F3;
+  --color-primary-100: #DDE9E0;
+  --color-primary-200: #B9D1C0;
   --color-primary-500: #2D5A3D;
-  --color-primary-600: #1F3D2A;
-  --color-primary-700: #152A1A;
-  --color-primary-hover: #1F3D2A;
-  --color-primary-active: #152A1A;
-  --color-primary-800: #0D1D13;
-  --color-primary-900: #080C0C;
-  --color-primary-inverse: #FFFFFF;
+  --color-primary-600: #234730;
+  --color-primary-700: #193523;
+  --color-primary-hover: #234730;
+  --color-primary-active: #193523;
+  --color-primary-inverse: #FFFDF8;
 
-  /* ── ACCENT: Dorado Cálido (Fotografías, Herencia, Calidez) ── */
-  --color-accent: #8B5CF6;
-  --color-accent-50: #FEF7F0;
-  --color-accent-100: #F5DEBD;
-  --color-accent-500: #D4A574;
-  --color-accent-600: #C4955E;
-  --color-accent-hover: #C4955E;
-  --color-accent-active: #B8854A;
-  --color-accent-800: #9C6E3B;
-  --color-accent-900: #7B5B2A;
-  --color-accent-inverse: #1A1A1A;
+  --color-accent: #B08444;
+  --color-accent-50: #FBF6EC;
+  --color-accent-100: #F2E3C6;
+  --color-accent-500: #B08444;
+  --color-accent-600: #966D32;
+  --color-accent-inverse: #FFFDF8;
 
-  /* ── NEUTRAL: Grises (Estructura, Separación, Texto) ── */
-  --color-neutral-50: #F8FAFC;
-  --color-neutral-100: #F1F5F9;
-  --color-neutral-200: #E2E8F0;
-  --color-neutral-300: #CBD5E1;
-  --color-neutral-400: #94A3B8;
-  --color-neutral-500: #64748B;
-  --color-neutral-800: #1E293B;
-  --color-neutral-950: #020617;
-  --color-neutral-600: #475569;
-  --color-neutral-700: #334155;
-  --color-neutral-900: #0F172A;
+  --color-bg-primary: #FAF5EA;
+  --color-bg-panel: #F4ECDC;
+  --color-bg-card: #FFFDF8;
+  --color-bg-elevated: #FFFDF8;
+  --color-bg-overlay: rgba(43, 33, 24, 0.45);
 
-  /* ── SEMANTIC: Estados ── */
-  --color-success: #22C55E;
-  --color-warning: #F59E0B;
-  --color-error: #EF4444;
-  --color-info: #0891B2;
+  --color-text-primary: #2B2118;
+  --color-text-secondary: #5E4E3E;
+  --color-text-tertiary: #8C7A68;
+  --color-text-inverse: #FFFDF8;
 
-  /* ── TEXT: Textos (WCAG AA Compliant min 4.5:1) ── */
-  --color-text-primary: #1A1A1A;
-  --color-text-secondary: #5A6A6A;
-  --color-text-tertiary: #9CA3A3;
-  --color-text-inverse: #F8FAFC;
---color-ink: var(--color-text-primary);
---color-paper: var(--color-bg-primary);
---color-wood: var(--color-accent);
-  --color-text-on-primary: #FFFFFF;
-  --color-text-on-accent: #1A1A1A;
+  --color-border: #E4D7C0;
+  --color-border-light: #EFE6D5;
+  --color-border-strong: #CBB898;
 
-  /* ── BACKGROUNDS ── */
-  --color-bg-primary: #0F172A;
-  --color-bg-panel: #1E293B;
-  --color-bg-card: #334155;
-  --color-bg-overlay: rgba(15, 23, 42, 0.5);
-
-  /* ── BORDERS ── */
-  --color-border: #1E293B;
-  --color-border-strong: #334155;
-
-  /* ── SHADOW SYSTEM (Elevación) ── */
-  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
---shadow-premium: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-
-  /* ── SPACING (4px base) ── */
-  --space-0: 0;
-  --space-1: 0.25rem;   /* 4px */
-  --space-2: 0.5rem;    /* 8px */
-  --space-3: 0.75rem;   /* 12px */
-  --space-4: 1rem;      /* 16px */
-  --space-6: 1.5rem;    /* 24px */
-  --space-8: 2rem;      /* 32px */
-  --space-10: 2.5rem;   /* 40px */
-  --space-12: 3rem;     /* 48px */
---space-16: 4rem;     /* 64px */
---space-20: 5rem;
---space-24: 6rem;
---space-32: 8rem;
-  --space-16: 4rem;     /* 64px */
-
-  /* ── CONTAINERS ── */
-  --container-xs: 576px;
-  --container-sm: 640px;
---container-md: 768px;
---container-lg: 1024px;
---container-xl: 1280px;
---container-2xl: 1536px;
-  --container-md: 768px;
-  --container-lg: 1024px;
-  --container-xl: 1280px;
-  --container-2xl: 1536px;
-
-  /* ── PADDING CONTAINERS ── */
-  --padding-xs: 0.75rem;
-  --padding-sm: 1rem;
-  --padding-md: 1.5rem;
-  --padding-lg: 2rem;
---padding-xl: 2.5rem;
-
-  /* ── RADIUS (Suave pero definido) ── */
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
-  --radius-2xl: 32px;
-  --radius-full: 9999px;
-
-  /* ── TRANSITIONS ── */
-  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-normal: 300ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
---transition-premium: 400ms cubic-bezier(0.4, 0, 0.2, 1);
-
-  /* ── Z-INDEX ── */
-  --z-hide: -1;
-  --z-auto: auto;
-  --z-base: 0;
-  --z-dropdown: 1000;
-  --z-sticky: 1020;
-  --z-fixed: 1030;
-  --z-modal: 1040;
-  --z-popover: 1050;
-  --z-tooltip: 1060;
-
-  /* ── LEGACY COMPATIBILITY (Para código existente) ── */
-  --color-paper: var(--color-bg-primary);
   --color-ink: var(--color-text-primary);
-  --color-ivory: var(--color-neutral-50);
-  --color-charcoal: var(--color-text-primary);
-  --color-charcoal-light: var(--color-text-secondary);
-  --color-surface: var(--color-bg-elevated);
-  --color-surface-elevated: var(--color-bg-elevated);
-  --color-border-legacy: var(--color-border);
-  --color-wood: var(--color-primary);
---color-wood-warm: var(--color-accent);
+  --color-paper: var(--color-bg-primary);
+  --color-surface: var(--color-bg-card);
+  --color-parchment: #F3EAD8;
+  --color-forest: #2D5A3D;
+  --color-wood: #7D5836;
+  --color-sepia: #6E5A47;
 
-  /* ── VIDA Y SINCRONIZACIÓN ── */
-  --color-life-alive: #22C55E;
-  --color-life-deceased: #64748B;
-  --color-life-unknown: #94A3B8;
-  --color-sync-synced: #059669;
-  --color-sync-pending: #F59E0B;
-  --color-sync-error: #EF4444;
-  --color-sync-offline: #94A3B8;
+  --color-life-alive: #2D5A3D;
+  --color-life-deceased: #7A6A58;
+  --color-life-unknown: #9A8A78;
 }
 
-/* ── Dark mode ── */
 .dark {
-  --color-bg-primary: #0F172A;
-  --color-bg-panel: #1E293B;
-  --color-bg-card: #334155;
-  --color-bg-elevated: #1E293B;
-  --color-text-primary: #F8FAFC;
-  --color-text-secondary: #94A3B8;
-  --color-text-tertiary: #64748B;
-  --color-border: #1E293B;
-  --color-border-strong: #334155;
-}
-
-/* ── Utilidades de accesibilidad ── */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.sr-only:not(:focus):not(:active) {
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  width: 1px;
-  white-space: nowrap;
-}
-
-/* ── Selection ── */
-::selection {
-  background: var(--color-accent);
-  color: var(--color-text-on-accent);
+  --color-bg-primary: #1C1814;
+  --color-bg-panel: #25201A;
+  --color-bg-card: #2D2720;
+  --color-bg-elevated: #383027;
+  --color-text-primary: #F6EFE2;
+  --color-text-secondary: #D0C2AE;
+  --color-text-tertiary: #9B8B78;
+  --color-border: #43392E;
+  --color-border-light: #352D24;
+  --color-border-strong: #5E5042;
+  --color-parchment: #2A241D;
 }

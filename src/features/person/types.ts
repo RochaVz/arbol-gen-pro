@@ -1,3 +1,3 @@
-import { Person } from '../../core/db/schema'
+import type { Person } from '../../core/db/schema';
 
-export { Person }
+export type { Person };

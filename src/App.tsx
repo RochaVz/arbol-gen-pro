@@ -15,18 +15,19 @@ import { HelpPage } from './pages/HelpPage';
 
 function AppShell() {
   const load = useAppStore((s) => s.load);
-  const { toasts, removeToast } = useToastStore();
-  const { addToast } = useToastStore();
+  const { toasts, removeToast, addToast } = useToastStore();
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
 
-  // Dark mode init
+  // Siempre abrir en modo papel claro cálido, salvo preferencia guardada en oscuro
   useEffect(() => {
     const stored = localStorage.getItem('color-mode');
-    const system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    if ((stored ?? system) === 'dark') document.documentElement.classList.add('dark');
+    if (stored === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
   }, []);
 
-  // Auth listener
   useEffect(() => {
     if (!supabase) return;
     let mounted = true;
@@ -39,7 +40,6 @@ function AppShell() {
     return () => { mounted = false; sub.subscription.unsubscribe(); };
   }, []);
 
-  // Load data
   useEffect(() => { void load(); }, [load]);
 
   const handleSignOut = async () => {
@@ -65,8 +65,7 @@ function AppShell() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
-      {/* Toast notifications */}
-      <div className="fixed bottom-6 right-6 z-50 space-y-2 max-w-sm">
+      <div className="fixed bottom-6 right-6 z-50 space-y-2 max-w-sm no-print">
         {toasts.map((toast) => (
           <div key={toast.id} className="animate-in fade-in slide-in-from-bottom-4 duration-300">
             <Toast variant={toast.type} onClose={() => removeToast(toast.id)}>

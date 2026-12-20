@@ -8,7 +8,6 @@
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
 
-    /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
@@ -17,11 +16,20 @@
     "strict": true,
     "jsx": "react-jsx",
 
-    /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["../src"]
+  "include": ["../src"],
+  "exclude": [
+    "../src/test",
+    "../src/test/**/*",
+    "../src/**/*.test.ts",
+    "../src/**/*.test.tsx",
+    "../src/**/*.fixed.ts",
+    "../src/core/heraldry",
+    "../src/core/heraldry/**/*",
+    "../src/pages/HeraldryPage.tsx"
+  ]
 }

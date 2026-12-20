@@ -1,329 +1,342 @@
-import React from 'react';
-import { Button } from '../../shared/components/ui/Button';
-import { Card } from '../../shared/components/ui/Card';
-import { useSyncStatus } from '../../shared/hooks/useSyncStatus';
-import type { Person } from '../../core/db';
+import { useState } from 'react';
+import type { Person } from '../../core/db/schema';
+import { Button } from '../../shared/components/ui';
 
 export interface PersonProfilePageProps {
-  personId?: string;
-  photoUrl?: string;
-  firstName?: string;
+  personId: string;
+  firstName: string;
   lastName?: string;
   birthDate?: string;
   deathDate?: string;
-  lifeStatus?: 'living' | 'deceased' | 'unknown';
-  parents?: Person[];
-  familyChildren?: Person[];
-  partners?: Person[];
-  events?: Array<{ id: string; title: string; date: string }>;
-  gallery?: Array<{ id: string; url: string }>;
-  documents?: Array<{ id: string; name?: string; type?: string }>;
-  onSelectPerson?: (id: string) => void;
-  onBack?: () => void;
-  onEdit?: () => void;
-  onAddPhoto?: () => void;
-  onAddParent?: () => void;
-  onAddChild?: () => void;
-  onAddPartner?: () => void;
-  onAddEvent?: () => void;
-  onAddDocument?: () => void;
+  lifeStatus: string;
+  photoUrl?: string;
+  gallery: Array<{ id: string; url: string }>;
+  parents: Person[];
+  familyChildren: Person[];
+  partners: Person[];
+  events: Array<{ id: string; title: string; date?: string }>;
+  onSelectPerson: (id: string) => void;
+  onBack: () => void;
+  onAddPhoto: () => void;
+  onAddParent: () => void;
+  onAddChild: () => void;
+  onAddPartner: () => void;
+  onAddEvent: () => void;
 }
 
-export const PersonProfilePage: React.FC<PersonProfilePageProps> = ({
-  photoUrl,
-  firstName = 'Persona',
-  lastName = '',
+export function PersonProfilePage({
+  personId,
+  firstName,
+  lastName,
   birthDate,
   deathDate,
-  lifeStatus = 'living',
-  parents = [],
-  familyChildren = [],
-  partners = [],
-  events = [],
-  gallery = [],
-  documents = [],
+  lifeStatus,
+  photoUrl,
+  gallery,
+  parents,
+  familyChildren,
+  partners,
+  events,
   onSelectPerson,
   onBack,
-  onEdit,
   onAddPhoto,
   onAddParent,
   onAddChild,
   onAddPartner,
   onAddEvent,
-  onAddDocument,
-}) => {
-  const { status: syncStatus } = useSyncStatus();
-  const hasConflict = syncStatus === 'conflict';
+}: PersonProfilePageProps) {
+  const [selectedPhotoUrl, setSelectedPhotoUrl] = useState<string | null>(null);
+
+  const initials =
+    `${firstName?.[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase() || '?';
+
+  const isLiving = lifeStatus === 'living' || lifeStatus === 'alive';
+  const isDeceased = lifeStatus === 'deceased';
+
+  const lifeLabel = isLiving
+    ? 'Con vida'
+    : isDeceased
+    ? 'En nuestro recuerdo'
+    : 'Fecha por confirmar';
+
+  const lifeDatesText = `${birthDate || 'Nacimiento sin registrar'} — ${
+    isLiving ? 'Presente' : deathDate || 'Sin fecha'
+  }`;
+
+  const renderRelativeButton = (relative: Person) => (
+    <button
+      key={relative.id}
+      type="button"
+      onClick={() => onSelectPerson(relative.id)}
+      className="w-full flex items-center justify-between text-left px-4 py-3 rounded-xl bg-parchment/60 hover:bg-parchment border border-border hover:border-accent-500 transition-colors text-base font-medium text-fg-primary"
+    >
+      <span>
+        {relative.firstName} {relative.lastName || ''}
+      </span>
+      <span className="text-sm text-fg-secondary">Ver historia →</span>
+    </button>
+  );
+
+  const hasFamily =
+    parents.length > 0 || partners.length > 0 || familyChildren.length > 0;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-white to-neutral-100 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto">
-        {/* Header con botón atrás */}
-        <div className="mb-8 flex items-center justify-between">
-          <button
-            onClick={onBack}
-            className="inline-flex items-center gap-2 text-primary-600 hover:text-primary-700 font-semibold transition-colors"
-          >
-            ← Volver
-          </button>
-          <Button variant="secondary" size="md" onClick={onEdit} disabled={!onEdit}>
-            ✏️ Editar perfil
-          </Button>
-          {/* Indicador de conflicto sync */}
-          {hasConflict && (
-            <Button
-              variant="danger"
-              size="sm"
-              className="ml-2"
-              title="Conflicto de sincronización detectado"
-            >
-              ⚠️ Conflicto
+    <div
+      data-person-id={personId}
+      className="min-h-screen bg-bg-primary text-fg-primary p-4 sm:p-6 space-y-6"
+    >
+      {/* Cabecera tipo retrato de álbum */}
+      <div className="bg-bg-card rounded-2xl border-2 border-border shadow-sm overflow-hidden">
+        <div className="p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+            <div className="shrink-0 mx-auto sm:mx-0">
+              {photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt={`${firstName} ${lastName || ''}`}
+                  className="w-[132px] h-[132px] rounded-full object-cover ring-4 ring-parchment border-2 border-accent-500/50 shadow-md"
+                />
+              ) : (
+                <div className="w-[132px] h-[132px] rounded-full bg-parchment text-wood font-serif-titles text-4xl font-bold flex items-center justify-center ring-4 ring-bg-primary border-2 border-border shadow-md">
+                  {initials}
+                </div>
+              )}
+            </div>
+
+            <div className="flex-1 min-w-0 text-center sm:text-left">
+              <p className="text-xs uppercase tracking-widest text-wood font-semibold mb-1">
+                Historia Familiar
+              </p>
+              <h1 className="text-3xl sm:text-4xl font-bold font-serif-titles text-fg-primary leading-tight">
+                {firstName} {lastName || ''}
+              </h1>
+              <p className="text-lg font-serif-content text-fg-secondary mt-2">
+                {lifeDatesText}
+              </p>
+              <span className="inline-block mt-3 px-3 py-1 text-sm font-medium rounded-full bg-parchment border border-border text-fg-primary">
+                {lifeLabel}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap justify-center sm:justify-end gap-2 self-center sm:self-start no-print">
+              <Button size="md" variant="secondary" onClick={() => window.print()}>
+                🖨️ Imprimir ficha
+              </Button>
+              <Button size="md" variant="secondary" onClick={onBack}>
+                🌳 Volver al árbol
+              </Button>
+            </div>
+          </div>
+
+          {/* Botones grandes y claros */}
+          <div className="mt-6 pt-6 border-t border-border flex flex-wrap gap-3 no-print">
+            <Button size="md" variant="primary" onClick={onAddParent}>
+              + Agregar papá o mamá
             </Button>
+            <Button size="md" variant="primary" onClick={onAddChild}>
+              + Agregar hijo o hija
+            </Button>
+            <Button size="md" variant="primary" onClick={onAddPartner}>
+              + Agregar esposo(a) o pareja
+            </Button>
+            <Button size="md" variant="secondary" onClick={onAddEvent}>
+              📅 Guardar fecha o recuerdo
+            </Button>
+            <Button size="md" variant="secondary" onClick={onAddPhoto}>
+              📷 Guardar fotografía
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Secciones principales */}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {/* Fechas y Datos */}
+        <div className="bg-bg-card rounded-2xl border border-border shadow-sm p-6">
+          <h2 className="text-xl font-bold font-serif-titles text-fg-primary mb-4 pb-2 border-b border-border-light">
+            Fechas y Datos
+          </h2>
+          <div className="space-y-4 text-base">
+            <div>
+              <p className="text-sm text-fg-secondary">Nombre completo</p>
+              <p className="font-semibold text-fg-primary">
+                {firstName} {lastName || ''}
+              </p>
+            </div>
+            <div>
+              <p className="text-sm text-fg-secondary">Fecha de nacimiento</p>
+              <p className="font-semibold text-fg-primary">
+                {birthDate || 'Aún no registrada'}
+              </p>
+            </div>
+            {isDeceased && (
+              <div>
+                <p className="text-sm text-fg-secondary">Fecha de partida</p>
+                <p className="font-semibold text-fg-primary">
+                  {deathDate || 'Aún no registrada'}
+                </p>
+              </div>
+            )}
+            <div>
+              <p className="text-sm text-fg-secondary">Estado</p>
+              <p className="font-semibold text-fg-primary">{lifeLabel}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Antepasados y Descendencia */}
+        <div className="bg-bg-card rounded-2xl border border-border shadow-sm p-6">
+          <h2 className="text-xl font-bold font-serif-titles text-fg-primary mb-4 pb-2 border-b border-border-light">
+            Su Familia Cercana
+          </h2>
+          {!hasFamily ? (
+            <p className="text-base text-fg-secondary">
+              Todavía no hay familiares vinculados a {firstName}. Usa los botones de arriba para agregarlos.
+            </p>
+          ) : (
+            <div className="space-y-5">
+              {parents.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold uppercase tracking-wide text-wood mb-2">
+                    Sus Padres (Antepasados)
+                  </h3>
+                  <div className="space-y-2">
+                    {parents.map(renderRelativeButton)}
+                  </div>
+                </div>
+              )}
+
+              {partners.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold uppercase tracking-wide text-wood mb-2">
+                    Esposo(a) o Pareja
+                  </h3>
+                  <div className="space-y-2">
+                    {partners.map(renderRelativeButton)}
+                  </div>
+                </div>
+              )}
+
+              {familyChildren.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold uppercase tracking-wide text-wood mb-2">
+                    Sus Hijos (Descendencia)
+                  </h3>
+                  <div className="space-y-2">
+                    {familyChildren.map(renderRelativeButton)}
+                  </div>
+                </div>
+              )}
+            </div>
           )}
         </div>
 
-        {/* Hero Section - Perfil principal */}
-        <Card elevated radius="xl" className="mb-8 overflow-hidden">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 p-8">
-            {/* Foto y datos principales */}
-            <div className="md:col-span-1">
-              <div className="flex flex-col items-center">
-                <div className="w-40 h-40 mb-6 rounded-2xl overflow-hidden shadow-xl border-4 border-primary-200 bg-primary-50">
-                  {photoUrl ? (
-                    <img src={photoUrl} alt={firstName} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-6xl font-bold text-primary-600">
-                      {firstName.charAt(0)}
-                    </div>
-                  )}
-                </div>
-                <Button size="sm" variant="secondary" onClick={onAddPhoto} fullWidth>
-                  📸 Cambiar foto
-                </Button>
-              </div>
-            </div>
-
-            {/* Información principal */}
-            <div className="md:col-span-2">
-              <h1 className="text-4xl font-bold text-neutral-900 mb-2">
-                {firstName} {lastName}
-              </h1>
-              
-              <div className="space-y-4 mb-8">
-                {birthDate && (
-                  <div className="flex items-center gap-4">
-                    <span className="text-neutral-600 font-semibold">📅 Nacimiento:</span>
-                    <span className="text-neutral-900">{birthDate}</span>
-                  </div>
-                )}
-                {deathDate && (
-                  <div className="flex items-center gap-4">
-                    <span className="text-neutral-600 font-semibold">✝️ Fallecimiento:</span>
-                    <span className="text-neutral-900">{deathDate}</span>
-                  </div>
-                )}
-                {!deathDate && lifeStatus === 'living' && (
-                  <div className="flex items-center gap-4">
-                    <span className="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-sm font-semibold">
-                      ✓ Vivo
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <Button size="md" variant="primary" onClick={onAddParent}>
-                  👨‍👩‍👧 Agregar padres
-                </Button>
-                <Button size="md" variant="primary" onClick={onAddPartner}>
-                  💑 Agregar pareja
-                </Button>
-                <Button size="md" variant="secondary" onClick={onAddChild}>
-                  👶 Agregar hijos
-                </Button>
-                <Button size="md" variant="secondary" onClick={onAddEvent}>
-                  📝 Agregar evento
-                </Button>
-              </div>
-            </div>
+        {/* Línea de tiempo de recuerdos */}
+        <div className="bg-bg-card rounded-2xl border border-border shadow-sm p-6">
+          <div className="flex items-center justify-between mb-4 pb-2 border-b border-border-light">
+            <h2 className="text-xl font-bold font-serif-titles text-fg-primary">
+              Momentos Importantes
+            </h2>
+            <Button size="sm" variant="secondary" onClick={onAddEvent} className="no-print">
+              + Agregar
+            </Button>
           </div>
-        </Card>
-
-        {/* Grid de secciones: 2 columnas en desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-          {/* Padres */}
-          <Card elevated radius="lg">
-            <div className="border-b border-neutral-200 p-6">
-              <h2 className="text-2xl font-bold text-neutral-900">👨‍👩‍👧 Padres</h2>
-            </div>
-            <div className="p-6">
-              {parents.length === 0 ? (
-                <p className="text-neutral-600 text-center py-8">Sin padres registrados</p>
-              ) : (
-                <div className="space-y-4">
-                  {parents.map((parent) => (
-                    <div
-                      key={parent.id}
-                      onClick={() => onSelectPerson?.(parent.id)}
-                      className="p-4 rounded-lg bg-neutral-50 hover:bg-neutral-100 cursor-pointer transition-colors border border-neutral-200 flex items-center gap-4"
-                    >
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-100 to-primary-50 border-2 border-primary-200 flex items-center justify-center font-bold text-primary-600">
-                        {parent.firstName?.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="font-semibold text-neutral-900">{parent.firstName} {parent.lastName}</p>
-                        <p className="text-sm text-neutral-600">Pariente</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </Card>
-
-          {/* Pareja */}
-          <Card elevated radius="lg">
-            <div className="border-b border-neutral-200 p-6">
-              <h2 className="text-2xl font-bold text-neutral-900">💑 Pareja</h2>
-            </div>
-            <div className="p-6">
-              {partners.length === 0 ? (
-                <p className="text-neutral-600 text-center py-8">Sin pareja registrada</p>
-              ) : (
-                <div className="space-y-4">
-                  {partners.map((partner) => (
-                    <div
-                      key={partner.id}
-                      onClick={() => onSelectPerson?.(partner.id)}
-                      className="p-4 rounded-lg bg-neutral-50 hover:bg-neutral-100 cursor-pointer transition-colors border border-neutral-200 flex items-center gap-4"
-                    >
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-rose-100 to-rose-50 border-2 border-rose-200 flex items-center justify-center font-bold text-rose-600">
-                        {partner.firstName?.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="font-semibold text-neutral-900">{partner.firstName} {partner.lastName}</p>
-                        <p className="text-sm text-neutral-600">Pareja</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </Card>
-
-          {/* Hijos */}
-          <Card elevated radius="lg">
-            <div className="border-b border-neutral-200 p-6">
-              <h2 className="text-2xl font-bold text-neutral-900">👶 Hijos</h2>
-            </div>
-            <div className="p-6">
-              {familyChildren.length === 0 ? (
-                <p className="text-neutral-600 text-center py-8">Sin hijos registrados</p>
-              ) : (
-                <div className="space-y-4">
-                  {familyChildren.map((child) => (
-                    <div
-                      key={child.id}
-                      onClick={() => onSelectPerson?.(child.id)}
-                      className="p-4 rounded-lg bg-neutral-50 hover:bg-neutral-100 cursor-pointer transition-colors border border-neutral-200 flex items-center gap-4"
-                    >
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-100 to-blue-50 border-2 border-blue-200 flex items-center justify-center font-bold text-blue-600">
-                        {child.firstName?.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="font-semibold text-neutral-900">{child.firstName} {child.lastName}</p>
-                        <p className="text-sm text-neutral-600">Hijo/a</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </Card>
-
-          {/* Eventos */}
-          <Card elevated radius="lg">
-            <div className="border-b border-neutral-200 p-6">
-              <h2 className="text-2xl font-bold text-neutral-900">📅 Eventos</h2>
-            </div>
-            <div className="p-6">
-              {events.length === 0 ? (
-                <p className="text-neutral-600 text-center py-8">Sin eventos registrados</p>
-              ) : (
-                <div className="space-y-3">
-                  {events.map((event) => (
-                    <div key={event.id} className="p-3 rounded-lg bg-neutral-50 border border-neutral-200">
-                      <p className="font-semibold text-neutral-900">{event.title}</p>
-                      <p className="text-sm text-neutral-600">{event.date}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </Card>
-        </div>
-
-        {/* Galería y Documentos */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Galería */}
-          <Card elevated radius="lg">
-            <div className="border-b border-neutral-200 p-6">
-              <h2 className="text-2xl font-bold text-neutral-900">📸 Galería</h2>
-            </div>
-            <div className="p-6">
-              {gallery.length === 0 ? (
-                <div className="text-center py-8">
-                  <p className="text-neutral-600 mb-4">No hay fotos aún</p>
-                  <Button size="sm" variant="secondary" onClick={onAddPhoto}>
-                    📸 Agregar fotos
-                  </Button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-3 gap-4">
-                  {gallery.map((photo, idx) => (
-                    <div key={idx} className="aspect-square rounded-lg overflow-hidden bg-neutral-100 border border-neutral-200 hover:shadow-md transition-shadow cursor-pointer">
-                      {photo.url ? (
-                        <img src={photo.url} alt={`Foto ${idx + 1}`} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-3xl">📷</div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </Card>
-
-          {/* Documentos */}
-          <Card elevated radius="lg">
-            <div className="border-b border-neutral-200 p-6">
-              <h2 className="text-2xl font-bold text-neutral-900">📄 Documentos</h2>
-            </div>
-            <div className="p-6">
-              {documents.length === 0 ? (
-                <div className="text-center py-8">
-                  <p className="text-neutral-600 mb-4">No hay documentos aún</p>
-                  <Button size="sm" variant="secondary" onClick={onAddDocument} disabled={!onAddDocument}>
-                    📄 Agregar documentos
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {documents.map((doc, idx) => (
-                    <div key={idx} className="p-4 rounded-lg bg-neutral-50 border border-neutral-200 hover:bg-neutral-100 transition-colors flex items-center gap-3 cursor-pointer">
-                      <span className="text-2xl">📄</span>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-neutral-900 truncate">{doc.name || `Documento ${idx + 1}`}</p>
-                        <p className="text-sm text-neutral-600">{doc.type || 'PDF'}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </Card>
+          <div className="space-y-4 border-l-2 border-accent-500/50 pl-4">
+            {birthDate && (
+              <div>
+                <p className="text-sm font-medium text-wood">{birthDate}</p>
+                <p className="text-base font-semibold text-fg-primary">
+                  🎂 Nacimiento de {firstName}
+                </p>
+              </div>
+            )}
+            {events.map((ev) => (
+              <div key={ev.id}>
+                {ev.date && (
+                  <p className="text-sm font-medium text-wood">{ev.date}</p>
+                )}
+                <p className="text-base font-semibold text-fg-primary">
+                  ✨ {ev.title}
+                </p>
+              </div>
+            ))}
+            {isDeceased && deathDate && (
+              <div>
+                <p className="text-sm font-medium text-wood">{deathDate}</p>
+                <p className="text-base font-semibold text-fg-primary">
+                  🕯️ Partida y recuerdo eterno
+                </p>
+              </div>
+            )}
+            {!birthDate && events.length === 0 && !isDeceased && (
+              <p className="text-base text-fg-secondary">
+                Guarda aquí fechas especiales como bodas, viajes o cumpleaños importantes.
+              </p>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* Álbum de fotografías */}
+      <div className="bg-bg-card rounded-2xl border border-border shadow-sm p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-2 border-b border-border-light">
+          <h2 className="text-xl font-bold font-serif-titles text-fg-primary">
+            Álbum de {firstName}
+          </h2>
+          <Button size="md" variant="secondary" onClick={onAddPhoto} className="no-print">
+            📷 Agregar fotografía
+          </Button>
+        </div>
+
+        {gallery.length === 0 ? (
+          <p className="text-base text-fg-secondary">
+            Todavía no hay fotografías guardadas. Agrega un retrato o recuerdo de {firstName}.
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {gallery.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSelectedPhotoUrl(item.url)}
+                className="group aspect-square rounded-xl overflow-hidden border-2 border-border bg-parchment p-1.5 hover:border-accent-500 transition shadow-sm"
+              >
+                <img
+                  src={item.url}
+                  alt={`Fotografía de ${firstName}`}
+                  className="w-full h-full object-cover rounded-lg group-hover:scale-105 transition-transform duration-300"
+                />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Ventana emergente para ver la foto grande */}
+      {selectedPhotoUrl && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 no-print"
+          onClick={() => setSelectedPhotoUrl(null)}
+        >
+          <div
+            className="relative max-w-3xl max-h-[90vh] bg-bg-card p-3 rounded-2xl overflow-hidden shadow-2xl border-2 border-border"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedPhotoUrl(null)}
+              className="absolute top-4 right-4 bg-black/70 text-white rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-black"
+            >
+              ✕ Cerrar
+            </button>
+            <img
+              src={selectedPhotoUrl}
+              alt={`Fotografía de ${firstName}`}
+              className="max-h-[82vh] w-auto object-contain rounded-xl"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
-};
+}
