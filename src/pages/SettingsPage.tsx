@@ -4,10 +4,12 @@ import { useAppStore } from '../store';
 import { Button, Card, Modal } from '../shared/components/ui';
 import { useToast } from '../shared/hooks/useToast';
 import { Settings, Moon, Sun, Download, Share2, LogOut } from 'lucide-react';
+import { supabase } from '../core/supabase';
+import { downloadLocalBackup, importLocalBackup, readBackupFile, type ArbolBackup } from '../core/backup/dataBackup';
 
 export function SettingsPage() {
   const navigate = useNavigate();
-  const { trees, activeTreeId, setActiveTreeId } = useAppStore();
+  const { trees, activeTreeId, setActiveTreeId, load } = useAppStore();
   const { addToast } = useToast();
 
   const [darkMode, setDarkMode] = useState(() => {
@@ -16,6 +18,8 @@ export function SettingsPage() {
   });
 
   const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [restoreBackup, setRestoreBackup] = useState<ArbolBackup | null>(null);
+  const [restoreBusy, setRestoreBusy] = useState(false);
   const [appVersion] = useState('1.0.0');
 
   const toggleDarkMode = () => {
@@ -26,34 +30,51 @@ export function SettingsPage() {
     addToast(next ? 'Modo oscuro activado' : 'Modo claro activado', 'success');
   };
 
-  const handleExportData = () => {
-    // Export functionality
-    const data = {
-      trees,
-      exportDate: new Date().toISOString(),
-      appVersion,
-    };
+  const handleExportData = async () => {
+    try {
+      await downloadLocalBackup();
+      addToast('Respaldo completo exportado correctamente', 'success');
+    } catch (error) {
+      addToast(`No se pudo exportar el respaldo: ${String(error)}`, 'error');
+    }
+  };
 
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `arbol-gen-pro-export-${new Date().toISOString().split('T')[0]}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    addToast('Datos exportados correctamente', 'success');
+  const selectBackup = async (file?: File) => {
+    if (!file) return;
+    try {
+      setRestoreBackup(await readBackupFile(file));
+    } catch (error) {
+      addToast(String(error instanceof Error ? error.message : error), 'error');
+    }
+  };
+
+  const restoreData = async () => {
+    if (!restoreBackup || restoreBusy) return;
+    setRestoreBusy(true);
+    try {
+      await importLocalBackup(restoreBackup);
+      setRestoreBackup(null);
+      await load();
+      addToast('Respaldo restaurado correctamente.', 'success');
+    } catch (error) {
+      addToast(`No se pudo restaurar el respaldo: ${String(error)}`, 'error');
+    } finally {
+      setRestoreBusy(false);
+    }
   };
 
   const handleLogout = async () => {
-    try {
-      // Clear local storage
-      localStorage.clear();
-      sessionStorage.clear();
-      addToast('Sesión cerrada', 'success');
-      navigate('/');
-    } catch (e) {
-      addToast(`Error: ${e}`, 'error');
+    if (!supabase) {
+      addToast('La autenticación remota no está configurada.', 'warning');
+      return;
     }
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      addToast('No se pudo cerrar la sesión.', 'error');
+      return;
+    }
+    addToast('Sesión cerrada. Tus datos locales se conservaron.', 'success');
+    navigate('/');
   };
 
   return (
@@ -159,6 +180,26 @@ export function SettingsPage() {
             </Button>
           </div>
 
+          <label className="flex items-center justify-between gap-4 p-4 rounded-lg bg-neutral-50 dark:bg-neutral-800 cursor-pointer">
+            <div>
+              <p className="font-medium text-neutral-900 dark:text-white">Restaurar respaldo</p>
+              <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                Reemplaza los datos locales con un respaldo validado
+              </p>
+            </div>
+            <span className="px-3 py-2 rounded-lg bg-slate-100 text-sm font-medium">Seleccionar</span>
+            <input
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = '';
+                void selectBackup(file);
+              }}
+            />
+          </label>
+
           {/* Share */}
           <div className="flex items-center justify-between p-4 rounded-lg bg-neutral-50 dark:bg-neutral-800">
             <div className="flex items-center gap-3">
@@ -260,6 +301,27 @@ export function SettingsPage() {
               Descargar
             </Button>
           </div>
+        </div>
+      </Modal>
+
+      <Modal
+        isOpen={restoreBackup !== null}
+        onClose={() => { if (!restoreBusy) setRestoreBackup(null); }}
+        title="Reemplazar datos locales"
+      >
+        <div className="space-y-4">
+          <p className="text-neutral-700">
+            Esta acción reemplazará todos los árboles, personas, fotografías y operaciones locales
+            pendientes con el contenido del respaldo. Se recomienda exportar un respaldo actual primero.
+          </p>
+          <Button
+            variant="danger"
+            fullWidth
+            isLoading={restoreBusy}
+            onClick={() => void restoreData()}
+          >
+            Restaurar y reemplazar datos
+          </Button>
         </div>
       </Modal>
     </div>

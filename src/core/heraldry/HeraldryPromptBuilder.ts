@@ -44,3 +44,32 @@ export interface HeraldryPromptBuilderConfig {
   motto?: string;
   historicalContext?: boolean;
 }
+
+export class HeraldryPromptBuilder {
+  private readonly config: HeraldryPromptBuilderConfig;
+
+  private constructor(config: HeraldryPromptBuilderConfig) {
+    this.config = config;
+  }
+
+  static create(config: HeraldryPromptBuilderConfig): HeraldryPromptBuilder {
+    return new HeraldryPromptBuilder(config);
+  }
+
+  build(): string {
+    const { familyName, surnames, selectedColors, selectedStyle, selectedSymbols, motto } = this.config;
+    const symbolNames = selectedSymbols.map((symbol) =>
+      typeof symbol === 'string' ? symbol : symbol.name
+    );
+
+    return [
+      `Escudo heráldico para la familia ${familyName}.`,
+      `Apellidos de referencia: ${surnames.join(', ') || 'no especificados'}.`,
+      `Estilo visual: ${selectedStyle}.`,
+      `Paleta: ${selectedColors.join(', ')}.`,
+      `Símbolos sugeridos: ${symbolNames.join(', ') || 'ninguno'}.`,
+      motto ? `Lema: "${motto}".` : '',
+      'Evitar atribuir origen histórico o simbología documentada que no haya sido verificada.',
+    ].filter(Boolean).join('\n');
+  }
+}

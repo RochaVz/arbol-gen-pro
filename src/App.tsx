@@ -1,19 +1,22 @@
-import { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { supabase } from './core/supabase';
 import { useAppStore } from './store';
 import { useToastStore } from './shared/hooks/useToast';
 import { PremiumLayout } from './shared/components/PremiumLayout';
 import { Toast } from './shared/components/ui';
-import { HomePage } from './pages/HomePage';
-import { TreePage } from './pages/TreePage';
-import { PersonPage } from './pages/PersonPage';
-import { FamilyPage } from './pages/FamilyPage';
-import { PhotosPage } from './pages/PhotosPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { HelpPage } from './pages/HelpPage';
+
+const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
+const TreePage = lazy(() => import('./pages/TreePage').then((module) => ({ default: module.TreePage })));
+const PersonPage = lazy(() => import('./pages/PersonPage').then((module) => ({ default: module.PersonPage })));
+const FamilyPage = lazy(() => import('./pages/FamilyPage').then((module) => ({ default: module.FamilyPage })));
+const PhotosPage = lazy(() => import('./pages/PhotosPage').then((module) => ({ default: module.PhotosPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((module) => ({ default: module.SettingsPage })));
+const HelpPage = lazy(() => import('./pages/HelpPage').then((module) => ({ default: module.HelpPage })));
+const AuthPage = lazy(() => import('./pages/AuthPage').then((module) => ({ default: module.AuthPage })));
 
 function AppShell() {
+  const navigate = useNavigate();
   const load = useAppStore((s) => s.load);
   const { toasts, removeToast, addToast } = useToastStore();
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
@@ -44,26 +47,34 @@ function AppShell() {
 
   const handleSignOut = async () => {
     if (!supabase) return;
-    try {
-      await supabase.auth.signOut();
-      addToast('Sesión cerrada', 'success');
-    } catch (e) {
-      addToast(`Error: ${e}`, 'error');
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      addToast('No se pudo cerrar la sesión.', 'error');
+      return;
     }
+    setSessionEmail(null);
+    addToast('Sesión cerrada. Tus datos locales se conservaron.', 'success');
   };
 
   return (
-    <PremiumLayout userEmail={sessionEmail} onLogout={handleSignOut}>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/tree" element={<TreePage />} />
-        <Route path="/person/:personId" element={<PersonPage />} />
-        <Route path="/family" element={<FamilyPage />} />
-        <Route path="/photos" element={<PhotosPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/help" element={<HelpPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+    <PremiumLayout
+      userEmail={sessionEmail}
+      onLogin={supabase ? () => navigate('/auth') : undefined}
+      onLogout={supabase && sessionEmail ? handleSignOut : undefined}
+    >
+      <Suspense fallback={<div className="p-8 text-center text-fg-secondary">Abriendo el álbum…</div>}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/tree" element={<TreePage />} />
+          <Route path="/person/:personId" element={<PersonPage />} />
+          <Route path="/family" element={<FamilyPage />} />
+          <Route path="/photos" element={<PhotosPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/help" element={<HelpPage />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
 
       <div className="fixed bottom-6 right-6 z-50 space-y-2 max-w-sm no-print">
         {toasts.map((toast) => (

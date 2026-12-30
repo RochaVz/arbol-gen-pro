@@ -70,6 +70,7 @@ export const PremiumAvatar = React.forwardRef<
       ref={ref}
       className={cn(
         "relative inline-flex items-center justify-center",
+        sizeCfg.class,
         "rounded-2xl", /* 18px radius como especifica el diseño */
         "overflow-hidden",
         "border", /* Usar variable CSS */
@@ -85,6 +86,8 @@ export const PremiumAvatar = React.forwardRef<
         backgroundColor: avatarBg,
         ...props.style,
       }}
+      role={src ? undefined : "img"}
+      aria-label={src ? undefined : alt || name || "Avatar"}
     >
       {/* Contenido del avatar */}
       {src ? (

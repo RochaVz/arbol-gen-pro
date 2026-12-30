@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { EmptyState } from '../shared/components/EmptyState';
 
 afterEach(cleanup);
@@ -14,7 +14,7 @@ describe('EmptyState Component', () => {
 
   it('renders illustration by default (tree)', () => {
     render(<EmptyState />);
-    const illustration = screen.getByRole('img', { name: /🌳/ });
+    const illustration = screen.getByRole('img', { name: /árbol familiar/i });
     expect(illustration).toBeInTheDocument();
   });
 
@@ -34,12 +34,9 @@ describe('EmptyState Component', () => {
 
   it('applies default styling classes to the wrapper div', () => {
     render(<EmptyState />);
-    const wrapper = screen.getByRole('div', { name: /empty state/i }); // fallback
-    // Check that the root div has expected base classes
-    const root = screen.getByRole('status'); // the outer status div; but we can query by tag
-    // Instead, check that heading exists
-    const heading = screen.getByRole('heading', { level: 2 });
-    expect(heading).toBeInTheDocument();
+    const root = screen.getByRole('status');
+    expect(root.className).toContain('flex');
+    expect(root.className).toContain('items-center');
   });
 
   it('renders description when provided', () => {

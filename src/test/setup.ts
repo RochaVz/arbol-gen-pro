@@ -1,24 +1,5 @@
-import { vi } from 'vitest'
+import 'fake-indexeddb/auto';
+import '@testing-library/jest-dom/vitest';
+import ResizeObserver from 'resize-observer-polyfill';
 
-// Mock the store module globally before any test runs
-vi.mock('../../store', () => ({
-  useAppStore: () => ({
-    trees: [],
-    persons: [],
-    relationships: [],
-    events: [],
-    photos: [],
-    personPhotoUrls: {},
-    activeTreeId: '',
-    loading: false,
-    error: null,
-    canUndo: false,
-    canRedo: false,
-    undo: () => null,
-    redo: () => null,
-    setActiveTreeId: () => {},
-    load: async () => {},
-    addParent: async () => {},
-    addChild: async () => {},
-  }),
-}))
+globalThis.ResizeObserver = ResizeObserver;

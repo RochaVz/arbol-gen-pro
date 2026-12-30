@@ -77,26 +77,26 @@ abstract class BaseHeraldryImageProvider implements HeraldryImageProvider {
  */
 
 class OpenAIHeraldryProvider extends BaseHeraldryImageProvider {
-  async generateCoatOfArms(config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
+  async generateCoatOfArms(_config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
     return { success: false, error: 'OpenAI requiere implementación en backend.' };
   }
-  async regenerateCoatOfArms(prev: HeraldryGenerationResult, config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
+  async regenerateCoatOfArms(_prev: HeraldryGenerationResult, _config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
     return { success: false, error: 'OpenAI requiere implementación en backend.' };
   }
-  async getGenerationStatus(id: string) { return { status: 'idle' as HeraldryGenerationStatus }; }
-  protected handleError(error: any) { return 'Error en OpenAI'; }
+  async getGenerationStatus(_id: string) { return { status: 'idle' as HeraldryGenerationStatus }; }
+  protected handleError(_error: unknown) { return 'Error en OpenAI'; }
 }
 
 class GoogleVertexHeraldryProvider extends BaseHeraldryImageProvider {
-  async generateCoatOfArms(config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
+  async generateCoatOfArms(_config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
     // Aquí se integraría con Vertex AI (Imagen 3, por ejemplo)
     return { success: false, error: 'Google Vertex requiere implementación en backend.' };
   }
-  async regenerateCoatOfArms(prev: HeraldryGenerationResult, config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
+  async regenerateCoatOfArms(_prev: HeraldryGenerationResult, _config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
     return { success: false, error: 'Google Vertex requiere implementación en backend.' };
   }
-  async getGenerationStatus(id: string) { return { status: 'idle' as HeraldryGenerationStatus }; }
-  protected handleError(error: any) { return 'Error en Google Vertex AI'; }
+  async getGenerationStatus(_id: string) { return { status: 'idle' as HeraldryGenerationStatus }; }
+  protected handleError(_error: unknown) { return 'Error en Google Vertex AI'; }
 }
 
 // ... (Otras clases como Anthropic, Azure, etc., seguirían el mismo patrón)
@@ -116,15 +116,15 @@ class FreeHeraldryProvider extends BaseHeraldryImageProvider {
     };
   }
 
-  async regenerateCoatOfArms(prev: HeraldryGenerationResult, config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
+  async regenerateCoatOfArms(_prev: HeraldryGenerationResult, config: HeraldryGenerationConfig): Promise<HeraldryGenerationResult> {
     return this.generateCoatOfArms(config);
   }
 
-  async getGenerationStatus(id: string) {
+  async getGenerationStatus(_id: string) {
     return { status: 'completed' as HeraldryGenerationStatus, progress: 100 };
   }
 
-  protected handleError(error: any) { return 'Error en proveedor gratuito'; }
+  protected handleError(_error: unknown) { return 'Error en proveedor gratuito'; }
 }
 
 /**

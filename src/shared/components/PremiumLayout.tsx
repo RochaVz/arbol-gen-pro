@@ -3,12 +3,13 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar, Header, PageContainer } from './ui';
 import type { SidebarItem } from './ui/SidebarV2';
 import { SidebarProvider, useSidebarState } from './ui/SidebarContext';
-import { Home, Users, TreePine, ImageIcon, Settings, LogOut, Sun, Moon, HelpCircle } from 'lucide-react';
+import { Home, Users, TreePine, ImageIcon, Settings, LogOut, LogIn, Sun, Moon, HelpCircle } from 'lucide-react';
 import { useSyncStatus } from '../../shared/hooks/useSyncStatus';
 
 interface PremiumLayoutProps {
   children: React.ReactNode;
   onLogout?: () => void;
+  onLogin?: () => void;
   userEmail?: string | null;
 }
 
@@ -18,7 +19,7 @@ export const PremiumLayout: React.FC<PremiumLayoutProps> = (props) => (
   </SidebarProvider>
 );
 
-const PremiumLayoutInner: React.FC<PremiumLayoutProps> = ({ children, onLogout, userEmail }) => {
+const PremiumLayoutInner: React.FC<PremiumLayoutProps> = ({ children, onLogout, onLogin, userEmail }) => {
   const { collapsed } = useSidebarState();
   const location = useLocation();
   const navigate = useNavigate();
@@ -53,6 +54,7 @@ const PremiumLayoutInner: React.FC<PremiumLayoutProps> = ({ children, onLogout, 
     '/photos': 'Álbum de Fotos',
     '/settings': 'Ajustes',
     '/help': 'Cómo usar este álbum',
+    '/auth': 'Tu cuenta',
   };
 
   const title = currentPath.startsWith('/person')
@@ -73,6 +75,16 @@ const PremiumLayoutInner: React.FC<PremiumLayoutProps> = ({ children, onLogout, 
         <div className="px-3 py-2 rounded-xl bg-parchment border border-border">
           <p className="text-xs font-medium text-fg-secondary truncate">{userEmail}</p>
         </div>
+      )}
+      {!userEmail && onLogin && (
+        <button
+          type="button"
+          onClick={onLogin}
+          className="w-full flex min-h-[44px] items-center gap-3 px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-50 rounded-xl transition-colors"
+        >
+          <LogIn className="w-5 h-5" />
+          <span>Iniciar sesión y sincronizar</span>
+        </button>
       )}
 
       <div className="px-3 py-2 rounded-xl bg-parchment/70 border border-border text-xs font-medium text-fg-secondary">

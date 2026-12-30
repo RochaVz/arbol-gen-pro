@@ -51,3 +51,5 @@ fix*.cjs
 fix*.py
 fix*.ps1
 run_fixes.py
+
+.vercel

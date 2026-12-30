@@ -1,140 +1,64 @@
-vi.mock('../../store', () => ({
-  useAppStore: () => ({
-    trees: [],
-    persons: [],
-    relationships: [],
-    events: [],
-    photos: [],
-    personPhotoUrls: {},
-    activeTreeId: '',
-    loading: false,
-    error: null,
-    canUndo: false,
-    canRedo: false,
-    undo: () => null,
-    redo: () => null,
-    setActiveTreeId: () => {},
-    load: async () => {},
-    addParent: async () => {},
-    addChild: async () => {},
-  }),
-}))
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vitest';
+import { PersonNode } from '../features/person/components/PersonNode';
+import type { Person } from '../core/db';
 
-vi.mock('../../store', () => ({
-  useAppStore: () => ({
-    trees: [],
-    persons: [],
-    relationships: [],
-    events: [],
-    photos: [],
-    personPhotoUrls: {},
-    activeTreeId: '',
-    loading: false,
-    error: null,
-    canUndo: false,
-    canRedo: false,
-    undo: () => null,
-    redo: () => null,
-    setActiveTreeId: () => {},
-    load: async () => {},
-    addParent: async () => {},
-    addChild: async () => {},
-  }),
-}))
-
-import { render, screen, fireEvent } from '@testing-library/react'
-import { PersonNode } from '../features/person/components/PersonNode'
-import type { Person } from '../features/person/types'
+const base: Person = {
+  id: 'person-1',
+  treeId: 'tree-1',
+  firstName: 'Carlos',
+  lastName: 'Rocha',
+  birthDate: { year: 1955 },
+  lifeStatus: 'alive',
+  createdAt: 1,
+  updatedAt: 1,
+  serverVersion: 0,
+  localRevision: 0,
+  syncStatus: 'pending',
+  deletedAt: null,
+};
 
 describe('PersonNode Premium Component', () => {
-  const mockPerson: Person = {
-    id: '1',
-    firstName: 'Carlos',
-    lastName: 'Rocha',
-    birthYear: 1955,
-    deathYear: null,
-    lifeStatus: 'alive',
-    photoUrl: null,
-    tags: ['fundador', 'padre'],
-  }
+  test('renders the person name and accessible avatar', () => {
+    render(<PersonNode person={base} />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Carlos Rocha' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Carlos Rocha foto familiar' })).toHaveTextContent('CR');
+  });
 
-  test('renders person node with correct name', () => {
-    render(<PersonNode person={mockPerson} onSelect={() => {}} />)
-    const nameElement = screen.getByRole('heading', { level: 3 })
-    expect(nameElement).toHaveTextContent('Carlos Rocha')
-  })
+  test('renders life status and dates', () => {
+    render(<PersonNode person={base} />);
+    expect(screen.getByText('🟢 Vivo')).toBeInTheDocument();
+    expect(screen.getByText('1955 – presente')).toBeInTheDocument();
+  });
 
-  test('renders avatar with initials when no photo', () => {
-    render(<PersonNode person={mockPerson} onSelect={() => {}} />)
-    const avatar = screen.getByRole('img', { name: 'Carlos Rocha foto familiar' })
-    expect(avatar).toBeInTheDocument()
-  })
+  test('emits onSelect with the person id', () => {
+    const onSelect = vi.fn();
+    render(<PersonNode person={base} onSelect={onSelect} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Carlos Rocha' }));
+    expect(onSelect).toHaveBeenCalledWith('person-1');
+  });
 
-  test('renders success badge when person is alive', () => {
-    render(<PersonNode person={mockPerson} onSelect={() => {}} />)
-    const successBadge = screen.getByText('🟢 Vivo')
-    expect(successBadge).toBeInTheDocument()
-  })
+  test('renders a provided photo and tags', () => {
+    render(
+      <PersonNode
+        person={base}
+        photoUrl="https://example.com/photo.jpg"
+        tags={['fundador', 'padre']}
+      />
+    );
+    expect(screen.getByRole('img', { name: 'Carlos Rocha foto familiar' }))
+      .toHaveAttribute('src', 'https://example.com/photo.jpg');
+    expect(screen.getByText('fundador')).toBeInTheDocument();
+    expect(screen.getByText('padre')).toBeInTheDocument();
+  });
 
-  test('emits onSelect when clicked', () => {
-    const onSelect = vi.fn()
-    render(<PersonNode person={mockPerson} onSelect={onSelect} />)
-    const container = screen.getByRole('heading', { level: 3, name: 'Carlos Rocha' })
-    fireEvent.click(container)
-    expect(onSelect).toHaveBeenCalledWith('1')
-  })
-
-  test('applies correct CSS classes for premium styling', () => {
-    render(<PersonNode person={mockPerson} onSelect={() => {}} />)
-    const node = screen.getByRole('heading', { level: 3, name: 'Carlos Rocha' })
-    // Verify premium styling classes exist
-    expect(node.className).toContain('rounded-3xl')
-    expect(node.className).toContain('p-6')
-    expect(node.className).toContain('bg-card')
-  })
-
-  test('renders death year when person is deceased', () => {
-    const deceasedPerson: Person = {
-      ...mockPerson,
-      firstName: 'Maria',
-      lastName: 'Garcia',
-      birthYear: 1950,
-      deathYear: 2020,
-      lifeStatus: 'deceased',
-      photoUrl: null,
-      tags: [],
-    }
-
-    render(<PersonNode person={deceasedPerson} onSelect={() => {}} />)
-    const deathText = screen.getByText('1950 - 2020')
-    expect(deathText).toBeInTheDocument()
-
-    const warningBadge = screen.getByText('⚰️ Fallecido')
-    expect(warningBadge).toBeInTheDocument()
-  })
-
-  test('renders photo when photoUrl is provided', () => {
-    const personWithPhoto: Person = {
-      ...mockPerson,
-      firstName: 'Laura',
-      lastName: 'Muñoz',
-      photoUrl: 'https://example.com/photo.jpg',
-    }
-
-    render(<PersonNode person={personWithPhoto} onSelect={() => {}} />)
-    const avatarImg = screen.getByRole('img', {
-      name: 'Laura Muñoz foto familiar',
-      tagName: 'IMG',
-    })
-    expect(avatarImg.src).toContain('photo.jpg')
-  })
-
-  test('renders tags as chips', () => {
-    render(<PersonNode person={mockPerson} onSelect={() => {}} />)
-    const tagChips = screen.getAllByRole('span', {
-      attribute: 'class',
-      contains: 'rounded-full',
-    })
-    expect(tagChips.length).toBe(2) // 2 tags: 'fundador', 'padre'
-  })
-})
+  test('renders deceased details', () => {
+    render(
+      <PersonNode
+        person={{ ...base, lifeStatus: 'deceased', deathDate: { year: 2020 } }}
+      />
+    );
+    expect(screen.getByText('1955 – 2020')).toBeInTheDocument();
+    expect(screen.getByText('⚰️ Fallecido')).toBeInTheDocument();
+  });
+});

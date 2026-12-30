@@ -55,12 +55,12 @@ afterEach(() => {
 
 describe('person profile actions', () => {
   it.each([
-    ['Agregar padres', 'parent', true],
-    ['Agregar pareja', 'spouse', false],
-    ['Agregar hijos', 'parent', false],
+    [/Agregar papá o mamá/, 'parent', true],
+    [/Agregar esposo\(a\) o pareja/, 'spouse', false],
+    [/Agregar hijo o hija/, 'parent', false],
   ])('persists %s and its relationship', async (button, type, relativeIsSource) => {
     render(<Profile />);
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(button) }));
+    fireEvent.click(screen.getByRole('button', { name: button }));
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Luis' } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     await screen.findByText('Luis');
@@ -82,7 +82,7 @@ describe('person profile actions', () => {
     vi.spyOn(relationshipRepository, 'create').mockRejectedValue(new Error('save failed'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
     render(<Profile />);
-    fireEvent.click(screen.getByRole('button', { name: /Agregar padres/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Agregar papá o mamá/ }));
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Luis' } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     expect((await screen.findByRole('alert')).textContent).toContain('No se pudo guardar');
@@ -91,11 +91,11 @@ describe('person profile actions', () => {
 
   it('persists an event and photo for the selected person', async () => {
     render(<Profile />);
-    fireEvent.click(screen.getByRole('button', { name: /Agregar evento/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Guardar fecha o recuerdo/ }));
     fireEvent.change(screen.getByLabelText('Título del evento'), { target: { value: 'Reunión' } });
     fireEvent.change(screen.getByLabelText('Fecha (opcional)'), { target: { value: '2026-03-15' } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
-    await screen.findByText('Reunión');
+    await screen.findByText(/Reunión/);
     expect((await eventRepository.list())[0]).toMatchObject({
       personId, title: 'Reunión', date: { year: 2026, month: 3, day: 15 },
     });
@@ -103,7 +103,7 @@ describe('person profile actions', () => {
     fireEvent.change(screen.getByLabelText('Seleccionar foto'), {
       target: { files: [new File(['image'], 'photo.png', { type: 'image/png' })] },
     });
-    await waitFor(() => expect(screen.getByAltText('Foto 1')).toBeTruthy());
+    await waitFor(() => expect(screen.getByAltText('Fotografía de Ana')).toBeTruthy());
     const [photo] = await photoRepository.list();
     expect(photo.personId).toBe(personId);
     expect(await db.photoBlobs.where('photoId').equals(photo.id).count()).toBe(3);

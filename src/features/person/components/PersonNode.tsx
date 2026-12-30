@@ -59,9 +59,16 @@ export const PersonNode: React.FC<PersonNodeProps> = ({
       tabIndex={0}
       aria-label={`${person.firstName} ${person.lastName || ""}`.trim()}
       onClick={handleSelect}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          handleSelect();
+        }
+      }}
     >
       <PremiumAvatar
         src={photoUrl}
+        alt={`${person.firstName} ${person.lastName || ""} foto familiar`.trim()}
         name={`${person.firstName} ${person.lastName || ""}`}
         size={nodeSize}
         deceased={person.lifeStatus === "deceased"}
