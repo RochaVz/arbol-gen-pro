@@ -4,9 +4,10 @@ import { listConflicts, resolveConflictKeepLocal, resolveConflictKeepServer } fr
 import { uuidv7 } from '../shared/utils/uuid';
 
 async function clearAll() {
-  await db.transaction('rw', [db.trees, db.persons, db.photos, db.photoBlobs, db.syncOperations, db.conflictSnapshots], async () => {
+  await db.transaction('rw', [db.trees, db.persons, db.relationships, db.photos, db.photoBlobs, db.syncOperations, db.conflictSnapshots], async () => {
     await db.trees.clear();
     await db.persons.clear();
+    await db.relationships.clear();
     await db.photos.clear();
     await db.photoBlobs.clear();
     await db.syncOperations.clear();
@@ -113,5 +114,58 @@ describe('Fase 11 - resolucion manual de conflictos', () => {
     expect(person?.firstName).toBe('Server');
     expect(person?.syncStatus).toBe('synced');
     expect(person?.serverVersion).toBe(4);
+  });
+
+  it('no aplica una relación del servidor que crearía un ciclo', async () => {
+    const treeId = uuidv7();
+    const [a, b, c] = [uuidv7(), uuidv7(), uuidv7()];
+    const relationshipId = uuidv7();
+    const operationId = uuidv7();
+    const base = {
+      treeId,
+      createdAt: 1,
+      updatedAt: 1,
+      serverVersion: 1,
+      localRevision: 1,
+      syncStatus: 'synced' as const,
+      deletedAt: null,
+    };
+    await db.relationships.bulkPut([
+      { ...base, id: uuidv7(), person1Id: a, person2Id: b, type: 'parent' },
+      { ...base, id: uuidv7(), person1Id: b, person2Id: c, type: 'parent' },
+      { ...base, id: relationshipId, person1Id: c, person2Id: uuidv7(), type: 'parent' },
+    ]);
+    await db.syncOperations.add({
+      operationId,
+      entityType: 'relationship',
+      entityId: relationshipId,
+      operationType: 'update',
+      baseServerVersion: 1,
+      payload: null,
+      createdAt: Date.now(),
+      status: 'blocked',
+      retryCount: 0,
+      lastError: 'conflict',
+      dependsOn: [],
+    });
+    await db.conflictSnapshots.put({
+      operationId,
+      server: {
+        ...base,
+        id: relationshipId,
+        person1Id: c,
+        person2Id: a,
+        type: 'parent',
+        serverVersion: 2,
+      },
+      createdAt: Date.now(),
+    });
+
+    const result = await resolveConflictKeepServer(operationId);
+
+    expect(result.ok).toBe(false);
+    expect(result.reason).toContain('relationship creates a cycle');
+    expect((await db.relationships.get(relationshipId))?.person2Id).not.toBe(a);
+    expect((await db.syncOperations.get(operationId))?.status).toBe('blocked');
   });
 });

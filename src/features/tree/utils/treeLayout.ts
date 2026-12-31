@@ -23,6 +23,9 @@ function isSpouseType(t: string): boolean {
     t.includes('esposo') || t.includes('esposa') || t.includes('pareja') ||
     t.includes('matrimonio');
 }
+function isSiblingType(t: string): boolean {
+  return t.includes('sibling') || t.includes('hermano') || t.includes('hermana');
+}
 
 
 export function parentsOf(personId: string, rels: Relationship[]): string[] {
@@ -71,6 +74,19 @@ export function spousesOf(personId: string, rels: Relationship[]): string[] {
       if (from === personId) out.push(to);
       if (to === personId) out.push(from);
     }
+  }
+  return Array.from(new Set(out));
+}
+
+export function siblingsOf(personId: string, rels: Relationship[]): string[] {
+  const out: string[] = [];
+  for (const r of rels) {
+    if (r.deletedAt) continue;
+    const from = r.person1Id ?? r.personId;
+    const to = r.person2Id ?? r.relativeId;
+    if (!from || !to || !isSiblingType(String(r.type ?? '').toLowerCase())) continue;
+    if (from === personId) out.push(to);
+    if (to === personId) out.push(from);
   }
   return Array.from(new Set(out));
 }

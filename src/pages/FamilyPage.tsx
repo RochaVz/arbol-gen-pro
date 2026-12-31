@@ -5,6 +5,13 @@ import { Input, Button, Badge, Avatar, Card } from '../shared/components/ui';
 import { EmptyState } from '../shared/components/EmptyState';
 import { Search, Plus, Users } from 'lucide-react';
 
+export function getPersonPhotoUrl(
+  personPhotoUrls: Record<string, string>,
+  personId: string
+): string | undefined {
+  return personPhotoUrls[personId];
+}
+
 export function FamilyPage() {
   const navigate = useNavigate();
   const { persons, relationships, activeTreeId, personPhotoUrls } = useAppStore();
@@ -63,7 +70,7 @@ export function FamilyPage() {
   );
 
   const getPhotoUrl = (personId: string) => {
-    return personPhotoUrls[personId]?.[0];
+    return getPersonPhotoUrl(personPhotoUrls, personId);
   };
 
   if (personsInTree.length === 0) {

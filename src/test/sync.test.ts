@@ -15,11 +15,12 @@ vi.mock('../core/supabase/client', () => ({
   supabase: null,
 }));
 
-import { SyncEngine } from '../core/sync/syncEngine';
+import { readSyncQueueCounts, SyncEngine } from '../core/sync/syncEngine';
 
 async function clearSyncData(): Promise<void> {
-  await db.transaction('rw', [db.persons, db.syncOutbox, db.conflictSnapshots, db.changeLog], async () => {
+  await db.transaction('rw', [db.persons, db.relationships, db.syncOutbox, db.conflictSnapshots, db.changeLog], async () => {
     await db.persons.clear();
+    await db.relationships.clear();
     await db.syncOutbox.clear();
     await db.conflictSnapshots.clear();
     await db.changeLog.clear();
@@ -160,5 +161,58 @@ describe('sync engine hardening', () => {
     expect(result.ok).toBe(false);
     expect(result.status).toBe('error');
     expect(result.message).toContain('HTTP 503');
+  });
+
+  it('bloquea una relación antigua inválida y la reintenta tras corregirla', async () => {
+    const treeId = uuidv7();
+    const [a, b, c, d] = [uuidv7(), uuidv7(), uuidv7(), uuidv7()];
+    const relationshipId = uuidv7();
+    const operationId = uuidv7();
+    const base = {
+      treeId,
+      createdAt: 1,
+      updatedAt: 1,
+      serverVersion: 0,
+      localRevision: 1,
+      syncStatus: 'pending' as const,
+      deletedAt: null,
+    };
+    const relationships = [
+      { ...base, id: uuidv7(), person1Id: a, person2Id: b, type: 'parent' },
+      { ...base, id: uuidv7(), person1Id: b, person2Id: c, type: 'parent' },
+      { ...base, id: relationshipId, person1Id: c, person2Id: a, type: 'parent' },
+    ];
+    await db.relationships.bulkPut(relationships);
+    await db.syncOutbox.add({
+      operationId,
+      entityType: 'relationship',
+      entityId: relationshipId,
+      operationType: 'create',
+      baseServerVersion: 0,
+      payload: relationships[2],
+      createdAt: Date.now(),
+      status: 'pending',
+      retryCount: 0,
+      lastError: null,
+      dependsOn: [],
+    });
+
+    const firstResult = await new SyncEngine().syncNow();
+    const blocked = await db.syncOutbox.get(operationId);
+    expect(firstResult.ok).toBe(false);
+    expect(mocks.sendOperation).not.toHaveBeenCalled();
+    expect(blocked?.status).toBe('failed');
+    expect(blocked?.lastError).toContain('invalid_relationship:relationship creates a cycle');
+    expect((await readSyncQueueCounts()).invalidRelationships).toBe(1);
+
+    await db.relationships.update(relationshipId, { person2Id: d });
+    mocks.sendOperation.mockResolvedValue({ kind: 'applied', serverVersion: 1 });
+
+    const retryResult = await new SyncEngine().syncNow();
+
+    expect(retryResult.ok).toBe(true);
+    expect(mocks.sendOperation).toHaveBeenCalledTimes(1);
+    expect(mocks.sendOperation.mock.calls[0][0].payload).toMatchObject({ person1Id: c, person2Id: d });
+    expect((await db.syncOutbox.get(operationId))?.status).toBe('confirmed');
   });
 });

@@ -2,7 +2,12 @@ import { db } from './database';
 import { writeLocal } from './operations';
 import type { BaseEntity, Person, Relationship, Event, Photo, Tree, TreeMembership, TreeInvitation } from './schema';
 import type { SyncOperation } from './schema';
-import { validatePerson, validateRelationship, validateEvent, validateTree } from '../../shared/utils/validation';
+import {
+  validatePerson,
+  validateRelationshipCandidate,
+  validateEvent,
+  validateTree,
+} from '../../shared/utils/validation';
 import { searchPersons } from '../../shared/utils/search';
 import { softDeletePerson, softDeleteTree } from './cascade';
 import { getCurrentUserId } from '../supabase/client';
@@ -99,14 +104,17 @@ export class PersonRepository extends BaseRepository<Person> {
 export class RelationshipRepository extends BaseRepository<Relationship> {
   constructor(table: any = db.relationships) { super(table, 'relationship'); }
   async create(entity: Relationship, existingEdges?: { from: string; to: string }[]) {
-    const v = validateRelationship(entity, existingEdges);
+    const treeRelationships = (await this.list()).filter((relation) => relation.treeId === entity.treeId);
+    const v = validateRelationshipCandidate(entity, treeRelationships, undefined, existingEdges);
     if (!v.ok) throw new Error(v.error as string);
     return super.create(entity);
   }
   async update(id: string, changes: Partial<Relationship>, existingEdges?: { from: string; to: string }[]) {
     const existing = await this.getById(id);
     const merged = { ...(existing ?? {}), ...changes } as Relationship;
-    const v = validateRelationship(merged, existingEdges);
+    const treeRelationships = (await this.list()).filter((relation) => relation.treeId === merged.treeId);
+    const otherRelationships = treeRelationships.filter((relation) => relation.id !== id);
+    const v = validateRelationshipCandidate(merged, otherRelationships, undefined, existingEdges);
     if (!v.ok) throw new Error(v.error as string);
     return super.update(id, changes);
   }

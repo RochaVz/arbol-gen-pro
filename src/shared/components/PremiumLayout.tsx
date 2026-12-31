@@ -4,7 +4,7 @@ import { Sidebar, Header, PageContainer } from './ui';
 import type { SidebarItem } from './ui/SidebarV2';
 import { SidebarProvider, useSidebarState } from './ui/SidebarContext';
 import { Home, Users, TreePine, ImageIcon, Settings, LogOut, LogIn, Sun, Moon, HelpCircle } from 'lucide-react';
-import { useSyncStatus } from '../../shared/hooks/useSyncStatus';
+import { describeSyncStatus, useSyncStatus } from '../../shared/hooks/useSyncStatus';
 
 interface PremiumLayoutProps {
   children: React.ReactNode;
@@ -63,11 +63,11 @@ const PremiumLayoutInner: React.FC<PremiumLayoutProps> = ({ children, onLogout, 
 
   const syncStatus = useSyncStatus();
 
-  const friendlyStatus = !syncStatus.online
-    ? '📖 Leyendo sin internet'
-    : syncStatus.status === 'synced'
-    ? '✓ Todo guardado con seguridad'
-    : '💾 Guardado en este equipo';
+  const friendlyStatus = describeSyncStatus(
+    syncStatus.status,
+    syncStatus.counts,
+    syncStatus.online
+  );
 
   const footerContent = (
     <div className="space-y-2.5 no-print">
@@ -87,9 +87,26 @@ const PremiumLayoutInner: React.FC<PremiumLayoutProps> = ({ children, onLogout, 
         </button>
       )}
 
-      <div className="px-3 py-2 rounded-xl bg-parchment/70 border border-border text-xs font-medium text-fg-secondary">
-        {friendlyStatus}
-      </div>
+      <button
+        type="button"
+        onClick={() => { if (!syncStatus.syncing) void syncStatus.syncNow(); }}
+        disabled={syncStatus.syncing || !syncStatus.online}
+        className="w-full text-left px-3 py-2.5 rounded-xl bg-parchment/70 border border-border text-xs disabled:cursor-not-allowed"
+        aria-label={`${friendlyStatus.label}. ${friendlyStatus.detail}`}
+      >
+        <span className={`block font-semibold ${
+          friendlyStatus.tone === 'danger'
+            ? 'text-red-700'
+            : friendlyStatus.tone === 'warning'
+            ? 'text-amber-700'
+            : friendlyStatus.tone === 'success'
+            ? 'text-primary-700'
+            : 'text-fg-secondary'
+        }`}>
+          {friendlyStatus.label}
+        </span>
+        <span className="block mt-0.5 text-fg-secondary">{friendlyStatus.detail}</span>
+      </button>
 
       <button
         type="button"

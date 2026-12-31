@@ -3,6 +3,7 @@ import type {
   AuditLogEntry, ChangeLog, Event, FamilyHeraldry, Person, Photo, PhotoBlob,
   Relationship, SyncOperation, Tree, TreeInvitation, TreeMembership,
 } from '../db/schema';
+import { validateRelationshipSet, type RelationshipIntegrityIssue } from '../../shared/utils/validation';
 
 const BACKUP_VERSION = 1;
 const MAX_BACKUP_BYTES = 100 * 1024 * 1024;
@@ -31,6 +32,16 @@ export interface ArbolBackup {
     auditLog: AuditLogEntry[];
     changeLog: ChangeLog[];
   };
+}
+
+export interface BackupImportSummary {
+  localEntities: number;
+  backupEntities: number;
+  missingEntities: number;
+  conflictingEntities: number;
+  photoBlobs: number;
+  replacementRelationshipIssues: RelationshipIntegrityIssue[];
+  mergeRelationshipIssues: RelationshipIntegrityIssue[];
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
@@ -145,9 +156,101 @@ export async function readBackupFile(file: File): Promise<ArbolBackup> {
   }
 }
 
+function countBackupEntities(backup: ArbolBackup): number {
+  const { data } = backup;
+  return data.trees.length + data.persons.length + data.relationships.length +
+    data.events.length + data.photos.length + data.familyHeraldry.length +
+    data.treeMemberships.length + data.treeInvitations.length +
+    data.syncOutbox.length + data.conflictSnapshots.length +
+    data.auditLog.length + data.changeLog.length;
+}
+
+  export async function analyzeBackupImport(backup: ArbolBackup): Promise<BackupImportSummary> {
+    parseBackup(backup);
+      const localPersons = await db.persons.toArray();
+      const localRelationships = await db.relationships.toArray();
+    const tableEntries: Array<[keyof ArbolBackup['data'], { id: string }[]]> = [
+      ['trees', await db.trees.toArray()],
+      ['persons', await db.persons.toArray()],
+      ['relationships', await db.relationships.toArray()],
+      ['events', await db.events.toArray()],
+      ['photos', await db.photos.toArray()],
+      ['familyHeraldry', await db.familyHeraldry.toArray()],
+      ['treeMemberships', await db.treeMemberships.toArray()],
+      ['treeInvitations', await db.treeInvitations.toArray()],
+    ];
+
+    let missingEntities = 0;
+    let conflictingEntities = 0;
+    for (const [key, localRows] of tableEntries) {
+      const backupRows = backup.data[key] as unknown as Array<{ id?: unknown }>;
+      const localById = new Map(localRows.map((row) => [row.id, row]));
+      for (const backupRow of backupRows) {
+        if (!backupRow || typeof backupRow.id !== 'string') {
+          missingEntities += 1;
+          continue;
+        }
+        const localRow = localById.get(backupRow.id);
+        if (!localRow) {
+          missingEntities += 1;
+        } else if (JSON.stringify(localRow) !== JSON.stringify(backupRow)) {
+          conflictingEntities += 1;
+        }
+      }
+    }
+
+    const localPersonIds = new Set(localPersons.map((person) => person.id));
+    const mergedPersons = [
+      ...localPersons,
+      ...backup.data.persons.filter((person) => !localPersonIds.has(person.id)),
+    ];
+    const localRelationshipIds = new Set(localRelationships.map((relationship) => relationship.id));
+    const newRelationships = backup.data.relationships.filter((relationship) =>
+      !localRelationshipIds.has(relationship.id)
+    );
+    const mergedRelationships = [
+      ...localRelationships,
+      ...newRelationships,
+    ];
+    const affectedTreeIds = new Set(newRelationships.map((relationship) => relationship.treeId));
+
+    return {
+      localEntities: tableEntries.reduce((total, [, rows]) => total + rows.length, 0),
+      backupEntities: countBackupEntities(backup),
+      missingEntities,
+      conflictingEntities,
+      photoBlobs: backup.data.photoBlobs.length,
+      replacementRelationshipIssues: validateRelationshipSet(backup.data.relationships, backup.data.persons),
+      mergeRelationshipIssues: validateRelationshipSet(
+        mergedRelationships.filter((relationship) => affectedTreeIds.has(relationship.treeId)),
+        mergedPersons.filter((person) => affectedTreeIds.has(person.treeId))
+      ),
+    };
+}
+
+function assertValidRelationships(
+  relationships: unknown[],
+  persons: Person[],
+  context = 'El respaldo'
+): void {
+  const issues = validateRelationshipSet(relationships, persons);
+  if (issues.length) {
+    const reasons = Array.from(new Set(issues.map((issue) => issue.reason))).join('; ');
+    throw new Error(`${context} contiene ${issues.length} relaciones inconsistentes: ${reasons}.`);
+  }
+}
+
+async function mergeRows(table: any, backupRows: any[], key: 'id' | 'operationId'): Promise<void> {
+  const localRows = await table.toArray();
+  const localIds = new Set(localRows.map((row: any) => String(row[key])));
+  const missingRows = backupRows.filter((row) => !localIds.has(String(row[key])));
+  if (missingRows.length) await table.bulkPut(missingRows);
+}
+
 export async function importLocalBackup(backup: ArbolBackup): Promise<void> {
   parseBackup(backup);
   const { data } = backup;
+  assertValidRelationships(data.relationships, data.persons);
   const photoBlobs = data.photoBlobs.map(({ blob, mimeType, ...row }) => ({
     ...row,
     blob: base64ToBlob(blob, mimeType),
@@ -174,4 +277,59 @@ export async function importLocalBackup(backup: ArbolBackup): Promise<void> {
     await db.auditLog.bulkPut(data.auditLog);
     await db.changeLog.bulkPut(data.changeLog);
   });
+}
+
+export async function mergeLocalBackup(backup: ArbolBackup): Promise<void> {
+  parseBackup(backup);
+  const { data } = backup;
+  const photoBlobs = data.photoBlobs.map(({ blob, mimeType, ...row }) => ({
+    ...row,
+    blob: base64ToBlob(blob, mimeType),
+  }));
+
+  await db.transaction(
+    'rw',
+    [
+      db.trees, db.persons, db.relationships, db.events, db.photos, db.familyHeraldry,
+      db.treeMemberships, db.treeInvitations, db.photoBlobs, db.syncOutbox,
+      db.conflictSnapshots, db.auditLog, db.changeLog,
+    ],
+    async () => {
+      const localRelationships = await db.relationships.toArray();
+      const localPersons = await db.persons.toArray();
+      const localRelationshipIds = new Set(localRelationships.map((relationship) => relationship.id));
+      const newRelationships = data.relationships.filter((relationship) =>
+        !localRelationshipIds.has(relationship.id)
+      );
+      const localPersonIds = new Set(localPersons.map((person) => person.id));
+      const mergedRelationships = [
+        ...localRelationships,
+        ...newRelationships,
+      ];
+      const mergedPersons = [
+        ...localPersons,
+        ...data.persons.filter((person) => !localPersonIds.has(person.id)),
+      ];
+      const affectedTreeIds = new Set(newRelationships.map((relationship) => relationship.treeId));
+      assertValidRelationships(
+        mergedRelationships.filter((relationship) => affectedTreeIds.has(relationship.treeId)),
+        mergedPersons.filter((person) => affectedTreeIds.has(person.treeId)),
+        'La combinación'
+      );
+
+      await mergeRows(db.trees, data.trees, 'id');
+      await mergeRows(db.persons, data.persons, 'id');
+      await mergeRows(db.relationships, data.relationships, 'id');
+      await mergeRows(db.events, data.events, 'id');
+      await mergeRows(db.photos, data.photos, 'id');
+      await mergeRows(db.familyHeraldry, data.familyHeraldry, 'id');
+      await mergeRows(db.treeMemberships, data.treeMemberships, 'id');
+      await mergeRows(db.treeInvitations, data.treeInvitations, 'id');
+      await mergeRows(db.photoBlobs, photoBlobs, 'id');
+      await mergeRows(db.syncOutbox, data.syncOutbox, 'operationId');
+      await mergeRows(db.conflictSnapshots, data.conflictSnapshots, 'operationId');
+      await mergeRows(db.auditLog, data.auditLog, 'id');
+      await mergeRows(db.changeLog, data.changeLog, 'id');
+    },
+  );
 }

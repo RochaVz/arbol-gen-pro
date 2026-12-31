@@ -5,6 +5,7 @@ import { AuthPage } from '../pages/AuthPage';
 
 const auth = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
+  signInWithOAuth: vi.fn(),
   signUp: vi.fn(),
   resetPasswordForEmail: vi.fn(),
   updateUser: vi.fn(),
@@ -39,6 +40,7 @@ function fillCredentials() {
 beforeEach(() => {
   vi.clearAllMocks();
   auth.signInWithPassword.mockResolvedValue({ data: { session: {} }, error: null });
+  auth.signInWithOAuth.mockResolvedValue({ data: {}, error: null });
   auth.signUp.mockResolvedValue({ data: { session: null }, error: null });
   auth.resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
   auth.updateUser.mockResolvedValue({ data: { user: {} }, error: null });
@@ -48,6 +50,19 @@ beforeEach(() => {
 });
 
 describe('AuthPage', () => {
+  it('starts Google sign-in with the application callback', async () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar con Google' }));
+
+    await waitFor(() => expect(auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google',
+      options: expect.objectContaining({
+        redirectTo: expect.stringContaining('/auth'),
+        queryParams: { prompt: 'select_account' },
+      }),
+    }));
+  });
+
   it('signs in with email and password', async () => {
     renderPage();
     fillCredentials();

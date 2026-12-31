@@ -30,10 +30,14 @@ export function exportToGedcom(bundle: ExportBundle): string {
   lines.push('2 FORM LINEAGE-LINKED');
   lines.push('1 CHAR UTF-8');
   lines.push(`1 DATE ${new Date().toISOString().slice(0, 10)}`);
+  lines.push('1 NOTE Campos no compatibles quedan documentados fuera de GEDCOM: adopción, segunda unión detallada y cualidades visuales.');
   // individuals
   for (const p of bundle.persons) {
     lines.push(`0 @I${p.id}@ INDI`);
-    lines.push(`1 NAME ${p.firstName ?? ''} /${p.lastName ?? ''}/`);
+    const fullName = [p.firstName, p.secondName].filter(Boolean).join(' ');
+    lines.push(`1 NAME ${fullName} /${p.lastName ?? ''}/`);
+    if (p.nickname) lines.push(`1 NICK ${p.nickname}`);
+    if (p.occupation) lines.push(`1 OCCU ${p.occupation}`);
     if (p.sex) lines.push(`1 SEX ${p.sex === 'male' ? 'M' : p.sex === 'female' ? 'F' : 'U'}`);
     if (p.birthDate) {
       lines.push('1 BIRT');
@@ -64,18 +68,23 @@ export function exportToGedcom(bundle: ExportBundle): string {
 
     const famId = `F${famIdx++}`;
     lines.push(`0 @${famId}@ FAM`);
-    lines.push(`1 HUSB @I${a}@`);
-    lines.push(`1 WIFE @I${b}@`);
+    const aPerson = bundle.persons.find((person) => person.id === a);
+    const bPerson = bundle.persons.find((person) => person.id === b);
+    if (aPerson?.sex === 'male') lines.push(`1 HUSB @I${a}@`);
+    else if (aPerson?.sex === 'female') lines.push(`1 WIFE @I${a}@`);
+    if (bPerson?.sex === 'male') lines.push(`1 HUSB @I${b}@`);
+    else if (bPerson?.sex === 'female') lines.push(`1 WIFE @I${b}@`);
     // children: relationships of type child where parent in {a,b}
     const kids = bundle.relationships
       .filter((r) => {
         const t = String(r.type ?? '').toLowerCase();
-        if (!(t.includes('child') || t.includes('son') || t.includes('daughter'))) return false;
-        const to = r.person2Id ?? r.relativeId;
-        // to is parent
-        return to === a || to === b;
+        if (!(t.includes('parent') || t.includes('father') || t.includes('mother') ||
+          t.includes('padre') || t.includes('madre'))) return false;
+        const parent = r.person1Id ?? r.personId;
+        return parent === a || parent === b;
       })
-      .map((r) => r.person1Id ?? r.personId);
+      .map((r) => r.person2Id ?? r.relativeId)
+      .filter((personId): personId is string => !!personId);
     for (const c of new Set(kids)) lines.push(`1 CHIL @I${c}@`);
   }
   lines.push('0 TRLR');

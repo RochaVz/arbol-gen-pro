@@ -6,6 +6,7 @@ import { db } from '../db';
 import type { EntityType } from '../db/schema';
 import type { ChangeLog } from '../db/schema';
 import { getAccessToken } from '../supabase/client';
+import { validateRelationshipCandidate } from '../../shared/utils/validation';
 
 const TABLE_MAP: Record<EntityType, any> = {
   tree: db.trees,
@@ -64,6 +65,7 @@ export async function pullChanges(treeId?: string): Promise<PullResult> {
   let cursor = getPullCursor(treeId);
   let applied = 0;
   let hasMore = true;
+  let relationshipValidationError: string | null = null;
 
   while (hasMore) {
     const pageCursor = cursor;
@@ -118,6 +120,17 @@ export async function pullChanges(treeId?: string): Promise<PullResult> {
             p.status === 'pending' || p.status === 'in_flight' || p.status === 'blocked'
           );
           if (hasPending) return;
+          if (et === 'relationship' && !entity.deletedAt) {
+            const relationships = await db.relationships.toArray();
+            const validation = validateRelationshipCandidate(
+              entity,
+              relationships.filter((relationship) => relationship.id !== entity.id)
+            );
+            if (!validation.ok) {
+              relationshipValidationError = validation.error as string;
+              return;
+            }
+          }
           await table.put(entity);
           const entityLogs = remoteLogs.filter((log: ChangeLog) =>
             log.entityType === et && log.entityId === entity.id
@@ -125,7 +138,18 @@ export async function pullChanges(treeId?: string): Promise<PullResult> {
           if (entityLogs.length) await db.changeLog.bulkPut(entityLogs);
           applied += 1;
         });
+        if (relationshipValidationError) break;
       }
+      if (relationshipValidationError) break;
+    }
+
+    if (relationshipValidationError) {
+      return {
+        ok: false,
+        applied,
+        cursor,
+        message: `Se rechazó una relación recibida del servidor para proteger el árbol: ${relationshipValidationError}.`,
+      };
     }
 
     if (nextCursor > cursor) {

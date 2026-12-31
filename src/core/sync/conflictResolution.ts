@@ -3,6 +3,7 @@ import type { SyncOperation, EntityType } from '../db/schema';
 import { uuidv7 } from '../../shared/utils/uuid';
 import { getCurrentUserId } from '../supabase/client';
 import { changeLogForMutation } from '../audit/changeLog';
+import { validateRelationshipCandidate } from '../../shared/utils/validation';
 
 // Re-export tableFor lookup for convenience.
 function tableForEntity(entityType: EntityType): any {
@@ -71,11 +72,23 @@ export async function resolveConflict(
   const userId = await getCurrentUserId();
 
   if (decision === 'keep_server') {
+    let relationshipValidationError: string | null = null;
     await db.transaction(
       'rw',
       [...(table ? [table] : []), db.syncOutbox, db.conflictSnapshots, db.changeLog],
       async () => {
         if (table && server) {
+          if (op.entityType === 'relationship') {
+            const existingRelationships = await db.relationships.toArray();
+            const validation = validateRelationshipCandidate(
+              server,
+              existingRelationships.filter((relationship) => relationship.id !== op.entityId)
+            );
+            if (!validation.ok) {
+              relationshipValidationError = validation.error as string;
+              return;
+            }
+          }
           const local = await table.get(op.entityId);
           const applied = { ...(local ?? {}), ...server, id: op.entityId, syncStatus: 'synced' };
           await table.put(applied);
@@ -94,6 +107,7 @@ export async function resolveConflict(
         if (snap) await db.conflictSnapshots.delete(operationId);
       },
     );
+    if (relationshipValidationError) return { ok: false, reason: relationshipValidationError };
     return { ok: true };
   }
 
@@ -103,6 +117,14 @@ export async function resolveConflict(
     : (table ? await table.get(op.entityId) : null);
 
   if (!localEntity) return { ok: false, reason: 'missing_local' };
+  if (decision === 'merge' && op.entityType === 'relationship') {
+    const existingRelationships = await db.relationships.toArray();
+    const validation = validateRelationshipCandidate(
+      localEntity,
+      existingRelationships.filter((relationship) => relationship.id !== op.entityId)
+    );
+    if (!validation.ok) return { ok: false, reason: validation.error as string };
+  }
 
   const newOpId = uuidv7();
   const newOp: SyncOperation = {

@@ -49,6 +49,29 @@ export function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const copy = modeCopy[mode];
 
+  const continueWithGoogle = async () => {
+    if (!supabase || !isSupabaseConfigured()) {
+      setError('La sincronización remota no está configurada en este entorno.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const { error: googleError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth`,
+          queryParams: { prompt: 'select_account' },
+        },
+      });
+      if (googleError) throw googleError;
+    } catch (cause) {
+      setError(friendlyAuthError(cause instanceof Error ? cause : new Error(String(cause))));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   useEffect(() => {
     if (!supabase) return;
     const { data } = supabase.auth.onAuthStateChange((event) => {
@@ -157,6 +180,25 @@ export function AuthPage() {
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           <Button type="submit" fullWidth isLoading={busy}>{copy.submit}</Button>
         </form>
+
+        {(mode === 'sign-in' || mode === 'sign-up') && (
+          <div className="mt-4">
+            <div className="flex items-center gap-3 mb-4" aria-hidden="true">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-xs text-fg-secondary">o continúa con</span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              isLoading={busy}
+              onClick={() => void continueWithGoogle()}
+            >
+              Continuar con Google
+            </Button>
+          </div>
+        )}
 
         <div className="mt-5 flex flex-col gap-2 text-sm">
           {mode === 'sign-in' && (

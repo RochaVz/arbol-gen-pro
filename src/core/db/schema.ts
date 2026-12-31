@@ -62,7 +62,9 @@ export interface Tree extends BaseEntity {
 export interface Person extends BaseEntity {
   treeId: string;
   firstName: string;
+  secondName?: string;
   lastName?: string;
+  nickname?: string;
   sex?: 'male' | 'female' | 'other' | 'unknown';
   birthDate?: PartialDate;
   deathDate?: PartialDate;
@@ -73,6 +75,7 @@ export interface Person extends BaseEntity {
   notes?: string;
   occupation?: string;
   characteristics?: string;
+  hobbies?: string;
   generation?: number;
 }
 

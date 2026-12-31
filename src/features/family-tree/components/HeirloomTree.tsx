@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Person, Relationship } from '../../../core/db/schema';
-import { childrenOf, parentsOf, spousesOf } from '../../tree/utils/treeLayout';
+import { childrenOf, parentsOf, siblingsOf, spousesOf } from '../../tree/utils/treeLayout';
 
 interface HeirloomTreeProps {
   treeName: string;
@@ -49,6 +49,11 @@ interface TreeBranch {
   fromId: string;
   toIds: string[];
   dList: Array<{ toId: string; d: string }>;
+}
+
+interface SiblingBranch {
+  id: string;
+  d: string;
 }
 
 function formatYearSpan(person: Person): string {
@@ -162,6 +167,7 @@ export function HeirloomTree({
     const placedNodes: PlacedNode[] = [];
     const coupleBranches: CoupleBranch[] = [];
     const treeBranches: TreeBranch[] = [];
+    const siblingBranches: SiblingBranch[] = [];
     const rootCenters: Array<{ x: number; y: number }> = [];
 
     let maxX = 0;
@@ -247,6 +253,34 @@ export function HeirloomTree({
       currentRootX += rUnit.width + SIBLING_GAP * 1.4;
     }
 
+    const placedById = new Map(placedNodes.map((node) => [node.id, node]));
+    const seenSiblingPairs = new Set<string>();
+    for (const person of persons) {
+      for (const siblingId of siblingsOf(person.id, relationships)) {
+        const pair: [string, string] = person.id <= siblingId
+          ? [person.id, siblingId]
+          : [siblingId, person.id];
+        const pairId = pair.join(':');
+        if (seenSiblingPairs.has(pairId)) continue;
+        seenSiblingPairs.add(pairId);
+
+        const first = placedById.get(pair[0]);
+        const second = placedById.get(pair[1]);
+        if (!first || !second) continue;
+        const left = first.cx <= second.cx ? first : second;
+        const right = left === first ? second : first;
+        const x1 = left.x + NODE_W;
+        const x2 = right.x;
+        const y1 = left.cy;
+        const y2 = right.cy;
+        const curve = Math.max(40, (x2 - x1) / 2);
+        siblingBranches.push({
+          id: `sibling-${pairId}`,
+          d: `M ${x1} ${y1} C ${x1 + curve} ${y1}, ${x2 - curve} ${y2}, ${x2} ${y2}`,
+        });
+      }
+    }
+
     const canvasW = Math.max(820, maxX + SIDE_PAD);
     const canvasH = Math.max(540, maxY + TRUNK_SPACE);
     const groundY = canvasH - 34;
@@ -264,6 +298,7 @@ export function HeirloomTree({
       placedNodes,
       coupleBranches,
       treeBranches,
+      siblingBranches,
       rootCenters,
       trunkCenterX,
       trunkForkY,
@@ -494,6 +529,19 @@ export function HeirloomTree({
                     </g>
                   );
                 })}
+
+                {/* Vínculos explícitos entre hermanos, distintos de filiación y pareja */}
+                {layout.siblingBranches.map((branch) => (
+                  <path
+                    key={branch.id}
+                    d={branch.d}
+                    fill="none"
+                    stroke="#527A57"
+                    strokeWidth={3}
+                    strokeDasharray="7 6"
+                    strokeLinecap="round"
+                  />
+                ))}
 
                 {/* 5. Rama horizontal de unión entre pareja */}
                 {layout.coupleBranches.map((cl) => (

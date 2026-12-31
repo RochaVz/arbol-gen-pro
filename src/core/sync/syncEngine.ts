@@ -1,10 +1,11 @@
 import { db } from '../db';
-import type { SyncOperation, EntityType } from '../db/schema';
+import type { SyncOperation, EntityType, Relationship } from '../db/schema';
 import type { Table } from 'dexie';
 import { sendOperation } from './syncClient';
 import { pullChanges } from './pullClient';
 import { getAccessToken, getCurrentUserId } from '../supabase/client';
 import { isUuid } from '../../shared/utils/uuid';
+import { validateRelationshipCandidate } from '../../shared/utils/validation';
 
 export type SyncVisualStatus = 'offline' | 'synced' | 'pending' | 'syncing' | 'conflict' | 'error';
 
@@ -12,6 +13,7 @@ export interface SyncQueueCounts {
   pending: number;
   inFlight: number;
   failed: number;
+  invalidRelationships?: number;
   blocked: number;
   confirmed: number;
   total: number;
@@ -23,6 +25,7 @@ export async function readSyncQueueCounts(): Promise<SyncQueueCounts> {
     pending: 0,
     inFlight: 0,
     failed: 0,
+    invalidRelationships: 0,
     blocked: 0,
     confirmed: 0,
     total: ops.length,
@@ -35,6 +38,9 @@ export async function readSyncQueueCounts(): Promise<SyncQueueCounts> {
       case 'blocked': counts.blocked += 1; break;
       case 'confirmed': counts.confirmed += 1; break;
       default: break;
+    }
+    if (op.status === 'failed' && isInvalidRelationshipOperation(op)) {
+      counts.invalidRelationships = (counts.invalidRelationships ?? 0) + 1;
     }
   }
   return counts;
@@ -70,6 +76,11 @@ function tableFor(entityType: EntityType): Table<any, string> | null {
     case 'treeInvitation': return db.treeInvitations;
     default: return null;
   }
+}
+
+function isInvalidRelationshipOperation(operation: SyncOperation): boolean {
+  return operation.entityType === 'relationship'
+    && operation.lastError?.startsWith('invalid_relationship:') === true;
 }
 
 export class SyncEngine {
@@ -112,6 +123,10 @@ export class SyncEngine {
         return { ok: false, message: 'Sin sesion: inicia sesion para sincronizar.', status: deriveSyncStatus(counts0, online, false) };
       }
 
+      await this.recoverInvalidRelationshipOperations();
+      let invalidRelationshipBlocked = (await db.syncOutbox.where('status').equals('failed').toArray())
+        .some(isInvalidRelationshipOperation);
+
       const confirmedOps = await db.syncOutbox.where('status').equals('confirmed').toArray();
       const confirmedIds = new Set(confirmedOps.map((o) => o.operationId));
 
@@ -136,6 +151,13 @@ export class SyncEngine {
             status: 'error',
           };
         }
+        if (invalidRelationshipBlocked) {
+          return {
+            ok: false,
+            message: 'Hay relaciones locales inconsistentes pendientes de revisión; no se enviaron al servidor.',
+            status: 'error',
+          };
+        }
         return { ok: true, message: counts0.pending + counts0.inFlight > 0
           ? 'Operaciones bloqueadas por dependencias.'
           : 'Todo esta sincronizado.', status: deriveSyncStatus(counts, online, false) };
@@ -144,7 +166,36 @@ export class SyncEngine {
       this.emitProgress({ done: 0, total: runnable.length });
 
       for (let i = 0; i < runnable.length; i++) {
-        const op = runnable[i];
+        let op = runnable[i];
+        if (op.entityType === 'relationship' && op.operationType !== 'delete') {
+          const payload = op.payload && typeof op.payload === 'object' && !Array.isArray(op.payload)
+            ? op.payload as Partial<Relationship>
+            : null;
+          const relationships = await db.relationships.toArray();
+          const existing = relationships.filter((relationship) => relationship.id !== op.entityId);
+          let validationError = payload?.id === op.entityId
+            ? this.validateRelationshipPayload(payload, existing)
+            : 'relationship operation payload is missing or has a mismatched id';
+
+          if (validationError) {
+            const current = await db.relationships.get(op.entityId);
+            if (current) {
+              const currentError = this.validateRelationshipPayload(current, existing);
+              if (!currentError) {
+                op = { ...op, payload: { ...current } };
+                await db.syncOutbox.update(op.operationId, { payload: { ...current } });
+                validationError = null;
+              }
+            }
+          }
+
+          if (validationError) {
+            await this.blockInvalidRelationshipOperations(op, validationError);
+            invalidRelationshipBlocked = true;
+            this.emitProgress({ done: i + 1, total: runnable.length });
+            continue;
+          }
+        }
         await db.syncOutbox.update(op.operationId, { status: 'in_flight' });
 
         const result = await sendOperation(op);
@@ -220,6 +271,13 @@ export class SyncEngine {
       }
 
       const counts = await readSyncQueueCounts();
+      if (invalidRelationshipBlocked) {
+        return {
+          ok: false,
+          message: 'Hay relaciones locales inconsistentes pendientes de revisión; no se enviaron al servidor.',
+          status: 'error',
+        };
+      }
       const status = deriveSyncStatus(counts, online, false);
       return { ok: true, message: 'Sincronizacion completada.', status };
     } finally {
@@ -227,6 +285,66 @@ export class SyncEngine {
       this.syncing = false;
     }
   }
+
+  private validateRelationshipPayload(
+    candidate: Partial<Relationship>,
+    existing: Relationship[]
+  ): string | null {
+    const validation = validateRelationshipCandidate(candidate, existing);
+    return validation.ok ? null : String(validation.error);
+  }
+
+  private async blockInvalidRelationshipOperations(
+    operation: SyncOperation,
+    reason: string
+  ): Promise<void> {
+    const related = await db.syncOutbox
+      .where('[entityType+entityId]').equals(['relationship', operation.entityId]).toArray();
+    await db.transaction('rw', db.syncOutbox, async () => {
+      for (const candidate of related) {
+        if (candidate.status === 'pending' || candidate.status === 'in_flight') {
+          await db.syncOutbox.update(candidate.operationId, {
+            status: 'failed',
+            lastError: `invalid_relationship:${reason}`,
+            nextRetryAt: undefined,
+          });
+        }
+      }
+    });
+  }
+
+  private async recoverInvalidRelationshipOperations(): Promise<void> {
+    const failed = await db.syncOutbox.where('status').equals('failed').toArray();
+    for (const operation of failed.filter(isInvalidRelationshipOperation)) {
+      if (operation.operationType === 'delete') continue;
+      await db.transaction('rw', [db.relationships, db.syncOutbox], async () => {
+        const latestOperation = await db.syncOutbox.get(operation.operationId);
+        const current = await db.relationships.get(operation.entityId);
+        if (
+          !latestOperation || latestOperation.status !== 'failed'
+          || !isInvalidRelationshipOperation(latestOperation)
+          || !current || current.deletedAt
+        ) return;
+
+        const relationships = await db.relationships.toArray();
+        const validationError = this.validateRelationshipPayload(
+          current,
+          relationships.filter((relationship) => relationship.id !== current.id)
+        );
+        if (validationError) return;
+
+        await db.syncOutbox.update(operation.operationId, {
+          status: 'pending',
+          payload: { ...current },
+          retryCount: 0,
+          lastError: null,
+          nextRetryAt: undefined,
+        });
+        await db.relationships.update(current.id, { syncStatus: 'pending' });
+      });
+    }
+  }
+
   // Recuperación tras reinicio: in_flight -> pending.
   async recover(): Promise<void> {
     const inflight = await db.syncOutbox.where('status').equals('in_flight').toArray();

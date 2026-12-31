@@ -5,11 +5,37 @@ import { Button, Card, Modal } from '../shared/components/ui';
 import { useToast } from '../shared/hooks/useToast';
 import { Settings, Moon, Sun, Download, Share2, LogOut } from 'lucide-react';
 import { supabase } from '../core/supabase';
-import { downloadLocalBackup, importLocalBackup, readBackupFile, type ArbolBackup } from '../core/backup/dataBackup';
+import {
+  analyzeBackupImport,
+  downloadLocalBackup,
+  importLocalBackup,
+  mergeLocalBackup,
+  readBackupFile,
+  type ArbolBackup,
+  type BackupImportSummary,
+} from '../core/backup/dataBackup';
+import { exportToGedcom, downloadText, type ExportBundle } from '../features/export/exportService';
+
+function describeRelationshipIssues(issues: BackupImportSummary['replacementRelationshipIssues']): string {
+  const counts = new Map<string, number>();
+  for (const issue of issues) {
+    const label = issue.reason.includes('cycle')
+      ? 'ciclos genealógicos'
+      : issue.reason.includes('duplicate')
+        ? 'vínculos o identificadores duplicados'
+        : issue.reason.includes('missing person')
+          ? 'referencias a familiares ausentes o de otro árbol'
+          : issue.reason.includes('invalid')
+            ? 'registros o fechas inválidos'
+            : 'relaciones incompletas';
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return Array.from(counts, ([label, count]) => `${count} ${label}`).join(', ');
+}
 
 export function SettingsPage() {
   const navigate = useNavigate();
-  const { trees, activeTreeId, setActiveTreeId, load } = useAppStore();
+  const { trees, persons, relationships, events, activeTreeId, setActiveTreeId, load } = useAppStore();
   const { addToast } = useToast();
 
   const [darkMode, setDarkMode] = useState(() => {
@@ -19,6 +45,7 @@ export function SettingsPage() {
 
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [restoreBackup, setRestoreBackup] = useState<ArbolBackup | null>(null);
+  const [restoreSummary, setRestoreSummary] = useState<BackupImportSummary | null>(null);
   const [restoreBusy, setRestoreBusy] = useState(false);
   const [appVersion] = useState('1.0.0');
 
@@ -39,12 +66,60 @@ export function SettingsPage() {
     }
   };
 
+  const handleExportGedcom = () => {
+    const activeTree = trees.find((tree) => tree.id === activeTreeId && !tree.deletedAt);
+    if (!activeTree) {
+      addToast('Selecciona un árbol antes de descargar GEDCOM.', 'warning');
+      return;
+    }
+    const personsInTree = persons.filter((person) =>
+      person.treeId === activeTree.id && !person.deletedAt
+    );
+    const relationshipsInTree = relationships.filter((relationship) =>
+      relationship.treeId === activeTree.id && !relationship.deletedAt
+    );
+    const eventsInTree = events.filter((event) =>
+      event.treeId === activeTree.id && !event.deletedAt
+    );
+    const bundle: ExportBundle = {
+      tree: activeTree,
+      persons: personsInTree,
+      relationships: relationshipsInTree,
+      events: eventsInTree,
+      exportedAt: new Date().toISOString(),
+    };
+    downloadText(
+      `arbol-gen-pro-${activeTree.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.ged`,
+      exportToGedcom(bundle),
+      'application/vnd.gedcom'
+    );
+    addToast('Archivo GEDCOM descargado.', 'success');
+  };
+
   const selectBackup = async (file?: File) => {
     if (!file) return;
     try {
-      setRestoreBackup(await readBackupFile(file));
+      const backup = await readBackupFile(file);
+      setRestoreBackup(backup);
+      setRestoreSummary(await analyzeBackupImport(backup));
     } catch (error) {
       addToast(String(error instanceof Error ? error.message : error), 'error');
+    }
+  };
+
+  const mergeData = async () => {
+    if (!restoreBackup || restoreBusy) return;
+    setRestoreBusy(true);
+    try {
+      await mergeLocalBackup(restoreBackup);
+      setRestoreBackup(null);
+      setRestoreSummary(null);
+      await load();
+      addToast('Respaldo combinado. Los datos locales existentes se conservaron.', 'success');
+    } catch (error) {
+      addToast(`No se pudo combinar el respaldo: ${String(error)}`, 'error');
+    } finally {
+      setRestoreBusy(false);
     }
   };
 
@@ -54,6 +129,7 @@ export function SettingsPage() {
     try {
       await importLocalBackup(restoreBackup);
       setRestoreBackup(null);
+      setRestoreSummary(null);
       await load();
       addToast('Respaldo restaurado correctamente.', 'success');
     } catch (error) {
@@ -280,15 +356,17 @@ export function SettingsPage() {
       >
         <div className="space-y-4">
           <p className="text-neutral-600 dark:text-neutral-400">
-            Se descargarán todos tus árboles genealógicos como un archivo JSON.
+            Elige el formato de descarga.
           </p>
-          <div className="flex gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Button
               variant="secondary"
-              onClick={() => setExportModalOpen(false)}
-              className="flex-1"
+              onClick={() => {
+                handleExportGedcom();
+                setExportModalOpen(false);
+              }}
             >
-              Cancelar
+              Descargar GEDCOM
             </Button>
             <Button
               variant="primary"
@@ -296,9 +374,8 @@ export function SettingsPage() {
                 handleExportData();
                 setExportModalOpen(false);
               }}
-              className="flex-1"
             >
-              Descargar
+              Descargar respaldo JSON
             </Button>
           </div>
         </div>
@@ -306,22 +383,55 @@ export function SettingsPage() {
 
       <Modal
         isOpen={restoreBackup !== null}
-        onClose={() => { if (!restoreBusy) setRestoreBackup(null); }}
-        title="Reemplazar datos locales"
+        onClose={() => { if (!restoreBusy) { setRestoreBackup(null); setRestoreSummary(null); } }}
+        title="Recuperar respaldo"
       >
         <div className="space-y-4">
+          {restoreSummary && (
+            <div className="rounded-lg border border-border bg-parchment/40 p-4 text-sm space-y-1">
+              <p><strong>{restoreSummary.backupEntities}</strong> registros vienen en el respaldo.</p>
+              <p><strong>{restoreSummary.missingEntities}</strong> registros pueden agregarse.</p>
+              <p><strong>{restoreSummary.conflictingEntities}</strong> registros coinciden con cambios locales diferentes.</p>
+              {restoreSummary.photoBlobs > 0 && (
+                <p><strong>{restoreSummary.photoBlobs}</strong> fotografías incluidas.</p>
+              )}
+              {restoreSummary.mergeRelationshipIssues.length > 0 && (
+                <p role="alert" className="text-red-700 dark:text-red-300">
+                  Combinar no está disponible: {describeRelationshipIssues(restoreSummary.mergeRelationshipIssues)}.
+                  No se descartará ninguna relación automáticamente.
+                </p>
+              )}
+              {restoreSummary.replacementRelationshipIssues.length > 0 && (
+                <p role="alert" className="text-red-700 dark:text-red-300">
+                  Reemplazar no está disponible: el respaldo contiene {describeRelationshipIssues(restoreSummary.replacementRelationshipIssues)}.
+                </p>
+              )}
+            </div>
+          )}
           <p className="text-neutral-700">
-            Esta acción reemplazará todos los árboles, personas, fotografías y operaciones locales
-            pendientes con el contenido del respaldo. Se recomienda exportar un respaldo actual primero.
+            Combinar conserva los datos locales actuales y agrega únicamente lo que falta.
+            Reemplazar elimina los datos locales actuales antes de restaurar.
           </p>
-          <Button
-            variant="danger"
-            fullWidth
-            isLoading={restoreBusy}
-            onClick={() => void restoreData()}
-          >
-            Restaurar y reemplazar datos
-          </Button>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Button
+              variant="primary"
+              fullWidth
+              isLoading={restoreBusy}
+              disabled={restoreSummary ? restoreSummary.mergeRelationshipIssues.length > 0 : false}
+              onClick={() => void mergeData()}
+            >
+              Combinar y conservar
+            </Button>
+            <Button
+              variant="danger"
+              fullWidth
+              isLoading={restoreBusy}
+              disabled={restoreSummary ? restoreSummary.replacementRelationshipIssues.length > 0 : false}
+              onClick={() => void restoreData()}
+            >
+              Reemplazar datos locales
+            </Button>
+          </div>
         </div>
       </Modal>
     </div>

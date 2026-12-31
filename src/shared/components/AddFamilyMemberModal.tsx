@@ -11,6 +11,7 @@ interface AddFamilyMemberModalProps {
   onSelect?: (person: Person) => void;
   persons: Person[];
   relationshipType?: 'parent' | 'spouse' | 'child' | 'sibling';
+  title?: string;
 }
 
 export const AddFamilyMemberModal: React.FC<AddFamilyMemberModalProps> = ({
@@ -19,23 +20,23 @@ export const AddFamilyMemberModal: React.FC<AddFamilyMemberModalProps> = ({
   onSelect,
   persons,
   relationshipType = 'parent',
+  title,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null);
 
   const filteredPersons = useMemo(() => {
-    if (!searchTerm.trim()) return persons;
-    
-    const term = searchTerm.toLowerCase();
+    const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const term = normalize(searchTerm.trim());
+    if (!term) return persons;
     return persons.filter((p) =>
-      `${p.firstName} ${p.lastName}`.toLowerCase().includes(term)
+      normalize([p.firstName, p.secondName, p.lastName, p.nickname, p.occupation]
+        .filter(Boolean).join(' ')).includes(term)
     );
   }, [persons, searchTerm]);
 
   const handleSelect = (person: Person) => {
     setSelectedPersonId(person.id);
-    onSelect?.(person);
-    // Don't close immediately - let parent handle it
   };
 
   const handleClose = () => {
@@ -75,7 +76,7 @@ export const AddFamilyMemberModal: React.FC<AddFamilyMemberModalProps> = ({
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              {relationshipLabels[relationshipType]}
+              {title ?? relationshipLabels[relationshipType]}
             </h2>
             <button
               onClick={handleClose}
@@ -128,10 +129,13 @@ export const AddFamilyMemberModal: React.FC<AddFamilyMemberModalProps> = ({
                     <div className="flex items-center gap-2">
                       <div className="flex-1">
                         <div className="font-medium text-slate-900 dark:text-white">
-                          {person.firstName} {person.lastName}
+                          {[person.firstName, person.secondName, person.lastName].filter(Boolean).join(' ')}
                         </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400">
-                          {person.lifeStatus === 'deceased' ? '✝ Fallecido' : '✓ Vivo'}
+                          {person.birthDate?.year ? `Nacido en ${person.birthDate.year} · ` : ''}
+                          {person.lifeStatus === 'deceased' ? 'Fallecido'
+                            : person.lifeStatus === 'alive' ? 'Vivo' : 'Estado desconocido'}
+                          {person.nickname ? ` · “${person.nickname}”` : ''}
                         </div>
                       </div>
                       {selectedPersonId === person.id && (
@@ -159,6 +163,7 @@ export const AddFamilyMemberModal: React.FC<AddFamilyMemberModalProps> = ({
                   const selected = persons.find((p) => p.id === selectedPersonId);
                   if (selected) {
                     onSelect?.(selected);
+                    handleClose();
                   }
                 }
               }}

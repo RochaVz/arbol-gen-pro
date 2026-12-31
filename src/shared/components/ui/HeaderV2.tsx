@@ -1,9 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
-import { useSyncStatus } from '../../hooks/useSyncStatus';
-type SyncVisualStatus = 'offline' | 'synced' | 'pending' | 'syncing' | 'conflict' | 'error';
-
+import { describeSyncStatus, useSyncStatus } from '../../hooks/useSyncStatus';
 interface HeaderProps extends React.HTMLAttributes<HTMLDivElement> {
   title?: string;
   subtitle?: string;
@@ -12,15 +10,8 @@ interface HeaderProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const Header = React.forwardRef<HTMLDivElement, HeaderProps>(
   ({ className, title, subtitle, actions, children, ...props }, _ref) => {
-    const { status, counts, online } = useSyncStatus();
-    const syncStatusMap: Record<SyncVisualStatus, string> = {
-      offline: '📡 offline',
-      synced: '✅ synced',
-      pending: '⏳ pending',
-      conflict: '⚠️ conflict',
-      error: '❌ error',
-      syncing: '♻️ syncing',
-    };
+    const syncStatus = useSyncStatus();
+    const friendlyStatus = describeSyncStatus(syncStatus.status, syncStatus.counts, syncStatus.online);
 
     return (
       <header
@@ -69,19 +60,16 @@ export const Header = React.forwardRef<HTMLDivElement, HeaderProps>(
             )}
 
             {/* Sync status indicator */}
-            {online && (
-              <div
-                className="flex items-center gap-2 text-sm"
-                title={status}
-              >
-                <span className="font-medium">{syncStatusMap[status]}</span>
-                {counts.total > 0 && (
-                  <span className="text-slate-500 ml-1">
-                    ({counts.pending} pending)
-                  </span>
-                )}
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() => { if (!syncStatus.syncing) void syncStatus.syncNow(); }}
+              disabled={syncStatus.syncing || !syncStatus.online}
+              className="hidden sm:block max-w-[280px] text-right text-sm disabled:cursor-not-allowed"
+              aria-label={`${friendlyStatus.label}. ${friendlyStatus.detail}`}
+            >
+              <span className="block font-semibold text-slate-800">{friendlyStatus.label}</span>
+              <span className="block mt-0.5 text-xs text-slate-500">{friendlyStatus.detail}</span>
+            </button>
 
             {children}
           </div>
