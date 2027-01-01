@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '../core/db';
-import { getPullCursor, pullChanges } from '../core/sync/pullClient';
+import { getPullCursor, pullChanges, pullTreeSnapshot, REMOTE_CHANGES_EVENT } from '../core/sync/pullClient';
 import { uuidv7 } from '../shared/utils/uuid';
 
-const mocks = vi.hoisted(() => ({ getAccessToken: vi.fn() }));
+const mocks = vi.hoisted(() => ({ getAccessToken: vi.fn(), from: vi.fn() }));
 
-vi.mock('../core/supabase/client', () => ({ getAccessToken: mocks.getAccessToken }));
+vi.mock('../core/supabase/client', () => ({ getAccessToken: mocks.getAccessToken, supabase: { from: mocks.from } }));
 
 function remoteRelationship(id: string, treeId: string, parentId: string, childId: string) {
   return {
@@ -45,7 +45,88 @@ beforeEach(async () => {
   vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co');
   vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'test-key');
   mocks.getAccessToken.mockReset();
+  mocks.from.mockReset();
   mocks.getAccessToken.mockResolvedValue('test-token');
+});
+
+describe('pullTreeSnapshot', () => {
+  it('loads prior tree data, preserving newer local changes and notifying the app', async () => {
+    const treeId = uuidv7();
+    const personId = uuidv7();
+    await db.persons.put({
+      id: personId, treeId, firstName: 'Cambios locales', lifeStatus: 'alive',
+      createdAt: 1, updatedAt: 2, serverVersion: 4, localRevision: 1,
+      syncStatus: 'synced', deletedAt: null,
+    });
+    const rows: Record<string, Array<Record<string, unknown>>> = {
+      trees: [{ id: treeId, name: 'Familia', owner_id: uuidv7(), created_at: 1, updated_at: 1, server_version: 1, deleted_at: null }],
+      persons: [{ id: personId, tree_id: treeId, first_name: 'Versión anterior', life_status: 'alive', created_at: 1, updated_at: 1, server_version: 2, deleted_at: null }],
+    };
+    mocks.from.mockImplementation((table: string) => {
+      const query = {
+        select: () => query,
+        eq: () => query,
+        order: () => query,
+        limit: () => query,
+        gt: () => query,
+        then: (resolve: (value: { data: Array<Record<string, unknown>>; error: null }) => unknown) =>
+          Promise.resolve({ data: rows[table] ?? [], error: null }).then(resolve),
+      };
+      return query;
+    });
+    const notify = vi.fn();
+    window.addEventListener(REMOTE_CHANGES_EVENT, notify);
+    try {
+      const result = await pullTreeSnapshot(treeId);
+      expect(result.ok).toBe(true);
+      expect((await db.trees.get(treeId))?.name).toBe('Familia');
+      expect((await db.persons.get(personId))?.firstName).toBe('Cambios locales');
+      expect(notify).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener(REMOTE_CHANGES_EVENT, notify);
+    }
+  });
+
+  it('paginates a large snapshot without overwriting an edit whose sync failed', async () => {
+    const treeId = uuidv7();
+    const ids = Array.from({ length: 201 }, () => uuidv7()).sort();
+    const pendingId = ids[0];
+    await db.persons.put({
+      id: pendingId, treeId, firstName: 'Edición pendiente', lifeStatus: 'alive',
+      createdAt: 1, updatedAt: 1, serverVersion: 1, localRevision: 1,
+      syncStatus: 'error', deletedAt: null,
+    });
+    await db.syncOutbox.put({
+      operationId: uuidv7(), entityType: 'person', entityId: pendingId,
+      operationType: 'update', baseServerVersion: 1, payload: { treeId },
+      createdAt: 1, status: 'failed', retryCount: 1, lastError: 'error', dependsOn: [],
+    });
+    const rows: Record<string, Array<Record<string, unknown>>> = {
+      trees: [{ id: treeId, name: 'Familia', owner_id: uuidv7(), created_at: 1, updated_at: 1, server_version: 1, deleted_at: null }],
+      persons: ids.map((id) => ({
+        id, tree_id: treeId, first_name: 'Servidor', life_status: 'alive',
+        created_at: 1, updated_at: 1, server_version: 2, deleted_at: null,
+      })),
+    };
+    mocks.from.mockImplementation((table: string) => {
+      let after = '';
+      const query = {
+        select: () => query,
+        eq: () => query,
+        order: () => query,
+        limit: () => query,
+        gt: (_field: string, value: string) => { after = value; return query; },
+        then: (resolve: (value: { data: Array<Record<string, unknown>>; error: null }) => unknown) =>
+          Promise.resolve({ data: (rows[table] ?? []).filter((row) => String(row.id) > after).slice(0, 200), error: null }).then(resolve),
+      };
+      return query;
+    });
+    const result = await pullTreeSnapshot(treeId);
+    expect(result.ok).toBe(true);
+    expect(await db.persons.count()).toBe(201);
+    expect((await db.persons.get(pendingId))?.firstName).toBe('Edición pendiente');
+    expect(mocks.from.mock.calls.filter(([table]) => table === 'persons')).toHaveLength(2);
+  });
 });
 
 afterEach(async () => {

@@ -5,6 +5,7 @@ import { useAppStore } from './store';
 import { useToastStore } from './shared/hooks/useToast';
 import { PremiumLayout } from './shared/components/PremiumLayout';
 import { Toast } from './shared/components/ui';
+import { REMOTE_CHANGES_EVENT } from './core/sync/pullClient';
 
 const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
 const TreePage = lazy(() => import('./pages/TreePage').then((module) => ({ default: module.TreePage })));
@@ -14,6 +15,7 @@ const PhotosPage = lazy(() => import('./pages/PhotosPage').then((module) => ({ d
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((module) => ({ default: module.SettingsPage })));
 const HelpPage = lazy(() => import('./pages/HelpPage').then((module) => ({ default: module.HelpPage })));
 const AuthPage = lazy(() => import('./pages/AuthPage').then((module) => ({ default: module.AuthPage })));
+const InvitationPage = lazy(() => import('./pages/InvitationPage').then((module) => ({ default: module.InvitationPage })));
 
 function AppShell() {
   const navigate = useNavigate();
@@ -45,6 +47,12 @@ function AppShell() {
 
   useEffect(() => { void load(); }, [load]);
 
+  useEffect(() => {
+    const refresh = () => { void load(); };
+    window.addEventListener(REMOTE_CHANGES_EVENT, refresh);
+    return () => window.removeEventListener(REMOTE_CHANGES_EVENT, refresh);
+  }, [load]);
+
   const handleSignOut = async () => {
     if (!supabase) return;
     const { error } = await supabase.auth.signOut();
@@ -72,6 +80,7 @@ function AppShell() {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/help" element={<HelpPage />} />
           <Route path="/auth" element={<AuthPage />} />
+          <Route path="/invitar" element={<InvitationPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

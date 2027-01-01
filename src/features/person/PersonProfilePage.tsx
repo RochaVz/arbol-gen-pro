@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import type { Person } from '../../core/db/schema';
+import { useMemo, useState } from 'react';
+import type { Person, Photo } from '../../core/db/schema';
 import { Button } from '../../shared/components/ui';
+import { usePhotoUrls } from '../photo/hooks/usePhotoUrls';
 
 export interface PersonProfilePageProps {
   personId: string;
@@ -18,6 +19,7 @@ export interface PersonProfilePageProps {
   lifeStatus: string;
   photoUrl?: string;
   gallery: Array<{ id: string; url: string }>;
+  photos: Photo[];
   parents: Person[];
   familyChildren: Person[];
   partners: Person[];
@@ -53,6 +55,7 @@ export function PersonProfilePage({
   lifeStatus,
   photoUrl,
   gallery,
+  photos,
   parents,
   familyChildren,
   partners,
@@ -71,7 +74,10 @@ export function PersonProfilePage({
   derivedKinships = [],
   derivedPersons = [],
 }: PersonProfilePageProps) {
-  const [selectedPhotoUrl, setSelectedPhotoUrl] = useState<string | null>(null);
+  const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
+  const selectedPhotos = useMemo(() => photos.filter((photo) => photo.id === selectedPhotoId), [photos, selectedPhotoId]);
+  const original = usePhotoUrls(selectedPhotos, 'original');
+  const selectedPhotoUrl = selectedPhotoId ? original.urls[selectedPhotoId] : undefined;
 
   const initials =
     `${firstName?.[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase() || '?';
@@ -410,7 +416,7 @@ export function PersonProfilePage({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setSelectedPhotoUrl(item.url)}
+                onClick={() => setSelectedPhotoId(item.id)}
                 className="group aspect-square rounded-xl overflow-hidden border-2 border-border bg-parchment p-1.5 hover:border-accent-500 transition shadow-sm"
               >
                 <img
@@ -425,10 +431,10 @@ export function PersonProfilePage({
       </div>
 
       {/* Ventana emergente para ver la foto grande */}
-      {selectedPhotoUrl && (
+      {selectedPhotoId && (
         <div
           className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 no-print"
-          onClick={() => setSelectedPhotoUrl(null)}
+          onClick={() => setSelectedPhotoId(null)}
         >
           <div
             className="relative max-w-3xl max-h-[90vh] bg-bg-card p-3 rounded-2xl overflow-hidden shadow-2xl border-2 border-border"
@@ -436,16 +442,18 @@ export function PersonProfilePage({
           >
             <button
               type="button"
-              onClick={() => setSelectedPhotoUrl(null)}
+              onClick={() => setSelectedPhotoId(null)}
               className="absolute top-4 right-4 bg-black/70 text-white rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-black"
             >
               ✕ Cerrar
             </button>
-            <img
-              src={selectedPhotoUrl}
-              alt={`Fotografía de ${firstName}`}
-              className="max-h-[82vh] w-auto object-contain rounded-xl"
-            />
+            {selectedPhotoUrl ? (
+              <img src={selectedPhotoUrl} alt={`Fotografía de ${firstName}`} className="max-h-[82vh] w-auto object-contain rounded-xl" />
+            ) : original.failedIds.includes(selectedPhotoId) ? (
+              <p role="alert" className="p-8">No se pudo cargar la fotografía original. Comprueba tu conexión y acceso.</p>
+            ) : (
+              <p className="p-8" role="status">Cargando fotografía…</p>
+            )}
           </div>
         </div>
       )}

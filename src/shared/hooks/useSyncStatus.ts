@@ -11,7 +11,8 @@ export interface FriendlySyncStatus {
 export function describeSyncStatus(
   status: SyncVisualStatus,
   counts: SyncQueueCounts,
-  online: boolean
+  online: boolean,
+  photoError?: string | null
 ): FriendlySyncStatus {
   if (!online || status === 'offline') {
     return {
@@ -39,11 +40,11 @@ export function describeSyncStatus(
   if (status === 'error') {
     return {
       label: 'No se pudo sincronizar',
-      detail: (counts.invalidRelationships ?? 0) > 0
+      detail: photoError ?? ((counts.invalidRelationships ?? 0) > 0
         ? `${counts.invalidRelationships} relación${counts.invalidRelationships === 1 ? '' : 'es'} ${counts.invalidRelationships === 1 ? 'no se envió' : 'no se enviaron'}. Corrige el vínculo y vuelve a sincronizar.`
         : counts.failed > 0
         ? `${counts.failed} cambio${counts.failed === 1 ? '' : 's'} necesita ayuda.`
-        : 'Revisa la conexión e inténtalo de nuevo.',
+        : 'Revisa la conexión e inténtalo de nuevo.'),
       tone: 'danger',
     };
   }
@@ -70,13 +71,16 @@ export function useSyncStatus() {
   const [syncing, setSyncing] = useState<boolean>(false);
   const [status, setStatus] = useState<SyncVisualStatus>('synced');
   const [progress, setProgress] = useState<SyncProgress | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const refresh = async () => {
     const c = await readSyncQueueCounts();
     setCounts(c);
     const on = typeof navigator !== 'undefined' ? navigator.onLine : true;
     setOnline(on);
-    setStatus(deriveSyncStatus(c, on, syncing));
+    const photoFailure = syncEngine.getPhotoError();
+    setPhotoError(photoFailure);
+    setStatus(on && !syncing && photoFailure ? 'error' : deriveSyncStatus(c, on, syncing));
   };
 
   useEffect(() => {
@@ -107,6 +111,6 @@ export function useSyncStatus() {
     }
   };
 
-  return { status, counts, online, syncing, progress, refresh, syncNow };
+  return { status, counts, online, syncing, progress, photoError, refresh, syncNow };
 }
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Person, Relationship } from '../../../core/db/schema';
 import { childrenOf, parentsOf, siblingsOf, spousesOf } from '../../tree/utils/treeLayout';
 
@@ -19,6 +19,37 @@ const GEN_GAP = 96;
 const SIDE_PAD = 110;
 const TOP_PAD = 96;
 const TRUNK_SPACE = 135;
+const MIN_ZOOM = 0.05;
+const MAX_ZOOM = 2;
+
+const designs = {
+  legado: {
+    name: 'Legado',
+    paper: '#FFFDF8', border: '#CBB898', canopy: ['#E9EFE0', '#DCE7D1', '#D2E0C5'],
+    leaf: '#7D9B76', trunk: '#7D5836', branch: '#855E3B',
+  },
+  bosque: {
+    name: 'Bosque',
+    paper: '#F6FBF4', border: '#8EAD8C', canopy: ['#DCEEDC', '#C7E2CB', '#B4D7BA'],
+    leaf: '#4C8659', trunk: '#496A4A', branch: '#567B58',
+  },
+  cielo: {
+    name: 'Cielo',
+    paper: '#F8FBFF', border: '#A8BFD3', canopy: ['#E5F1F8', '#D3E5F2', '#C5DDEC'],
+    leaf: '#7297AE', trunk: '#627C8F', branch: '#6A879A',
+  },
+} as const;
+type DesignId = keyof typeof designs;
+
+function fitZoom(viewport: HTMLElement, sheet: HTMLElement | null, canvasWidth: number): number {
+  const horizontalSpace = (element: HTMLElement) => {
+    const style = getComputedStyle(element);
+    return [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth]
+      .reduce((sum, value) => sum + (parseFloat(value) || 0), 0);
+  };
+  const available = viewport.clientWidth - horizontalSpace(viewport) - (sheet ? horizontalSpace(sheet) : 0);
+  return Math.min(1, Math.max(MIN_ZOOM, available / canvasWidth));
+}
 
 interface FamilyUnit {
   id: string;
@@ -77,6 +108,16 @@ export function HeirloomTree({
 }: HeirloomTreeProps) {
   const [zoom, setZoom] = useState(1);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [design, setDesign] = useState<DesignId>('legado');
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const zoomRef = useRef(zoom);
+  const palette = designs[design];
+
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
 
   const layout = useMemo(() => {
     const personMap = new Map<string, Person>();
@@ -309,9 +350,82 @@ export function HeirloomTree({
     };
   }, [persons, relationships, treeCenterId]);
 
-  const handleZoomIn = () => setZoom((z) => Math.min(1.35, Number((z + 0.1).toFixed(2))));
-  const handleZoomOut = () => setZoom((z) => Math.max(0.55, Number((z - 0.1).toFixed(2))));
-  const handleZoomReset = () => setZoom(1);
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    let lastWidth = 0;
+    const fit = () => {
+      const width = viewport.clientWidth;
+      if (width > 0 && width !== lastWidth) {
+        lastWidth = width;
+        setZoom(fitZoom(viewport, sheetRef.current, layout.canvasW));
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, [layout.canvasW]);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    let gesture: { distance: number; zoom: number; x: number; y: number } | null = null;
+    let frame = 0;
+    const distance = (touches: TouchList) =>
+      Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+    const start = (event: TouchEvent) => {
+      if (event.touches.length !== 2) return;
+      const rect = canvasRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const x = (event.touches[0].clientX + event.touches[1].clientX) / 2;
+      const y = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+      gesture = {
+        distance: distance(event.touches),
+        zoom: zoomRef.current,
+        x: (x - rect.left) / zoomRef.current,
+        y: (y - rect.top) / zoomRef.current,
+      };
+    };
+    const move = (event: TouchEvent) => {
+      if (!gesture || event.touches.length !== 2 || gesture.distance === 0) return;
+      event.preventDefault();
+      const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, gesture.zoom * distance(event.touches) / gesture.distance));
+      const x = (event.touches[0].clientX + event.touches[1].clientX) / 2;
+      const y = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+      const anchor = gesture;
+      zoomRef.current = next;
+      setZoom(next);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = canvasRef.current?.getBoundingClientRect();
+        if (!rect) return;
+        viewport.scrollLeft += rect.left + anchor.x * next - x;
+        viewport.scrollTop += rect.top + anchor.y * next - y;
+      });
+    };
+    const end = (event: TouchEvent) => {
+      if (event.touches.length < 2) gesture = null;
+    };
+    viewport.addEventListener('touchstart', start, { passive: true });
+    viewport.addEventListener('touchmove', move, { passive: false });
+    viewport.addEventListener('touchend', end);
+    viewport.addEventListener('touchcancel', end);
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport.removeEventListener('touchstart', start);
+      viewport.removeEventListener('touchmove', move);
+      viewport.removeEventListener('touchend', end);
+      viewport.removeEventListener('touchcancel', end);
+    };
+  }, []);
+
+  const handleZoomIn = () => setZoom((z) => Math.min(MAX_ZOOM, z + 0.1));
+  const handleZoomOut = () => setZoom((z) => Math.max(MIN_ZOOM, z - 0.1));
+  const handleZoomReset = () => {
+    const viewport = viewportRef.current;
+    if (viewport?.clientWidth) setZoom(fitZoom(viewport, sheetRef.current, layout.canvasW));
+  };
 
   const canopyWidth = layout.canvasW - 80;
   const canopyCenterX = layout.canvasW / 2;
@@ -321,7 +435,7 @@ export function HeirloomTree({
     <div className="flex flex-col h-full bg-bg-primary">
       {/* Barra de controles sencilla (no se imprime) */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-bg-card border-b border-border no-print">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleZoomOut}
@@ -344,11 +458,26 @@ export function HeirloomTree({
             onClick={handleZoomReset}
             className="px-3.5 py-2 rounded-xl border border-border bg-bg-card hover:bg-parchment text-sm font-medium text-fg-secondary"
           >
-            Tamaño normal
+            Ajustar pantalla
           </button>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="text-sm text-fg-secondary">
+            Diseño{' '}
+            <select
+              value={design}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (value === 'legado' || value === 'bosque' || value === 'cielo') setDesign(value);
+              }}
+              className="rounded-xl border border-border bg-bg-card px-3 py-2 text-fg-primary"
+            >
+              {Object.entries(designs).map(([id, option]) => (
+                <option key={id} value={id}>{option.name}</option>
+              ))}
+            </select>
+          </label>
           <span className="hidden md:inline text-sm text-fg-secondary">
             Toca cualquier retrato para ver su historia y fechas
           </span>
@@ -363,8 +492,8 @@ export function HeirloomTree({
       </div>
 
       {/* Lámina pergamino ilustrada */}
-      <div className="flex-1 overflow-auto p-4 sm:p-8 print:overflow-visible print:p-0">
-        <div className="mx-auto w-fit min-w-full bg-[#FFFDF8] border-4 border-double border-[#CBB898] rounded-2xl shadow-md p-6 sm:p-8 print:border-[#9E8866] print:shadow-none print:rounded-none">
+      <div ref={viewportRef} role="region" aria-label="Árbol genealógico" className="flex-1 overflow-auto p-4 sm:p-8 print:overflow-visible print:p-0" style={{ touchAction: 'pan-x pan-y' }}>
+        <div ref={sheetRef} className="mx-auto w-fit min-w-full border-4 border-double rounded-2xl shadow-md p-6 sm:p-8 print:border-[#9E8866] print:shadow-none print:rounded-none" style={{ backgroundColor: palette.paper, borderColor: palette.border }}>
           {/* Título caligráfico */}
           <div className="text-center mb-4 pb-3 border-b border-[#E6DAC4]">
             <p className="text-xs uppercase tracking-[0.25em] text-[#8B6B43] font-semibold">
@@ -380,6 +509,7 @@ export function HeirloomTree({
           </div>
 
           <div
+            ref={canvasRef}
             className="mx-auto print:!w-full"
             style={{
               width: layout.canvasW * zoom,
@@ -408,28 +538,28 @@ export function HeirloomTree({
                     cy={canopyBottomY * 0.52}
                     rx={canopyWidth * 0.48}
                     ry={canopyBottomY * 0.48}
-                    fill="#E9EFE0"
+                    fill={palette.canopy[0]}
                   />
                   <ellipse
                     cx={canopyCenterX - canopyWidth * 0.24}
                     cy={canopyBottomY * 0.56}
                     rx={canopyWidth * 0.28}
                     ry={canopyBottomY * 0.36}
-                    fill="#DCE7D1"
+                    fill={palette.canopy[1]}
                   />
                   <ellipse
                     cx={canopyCenterX + canopyWidth * 0.24}
                     cy={canopyBottomY * 0.56}
                     rx={canopyWidth * 0.28}
                     ry={canopyBottomY * 0.36}
-                    fill="#DCE7D1"
+                    fill={palette.canopy[1]}
                   />
                   <ellipse
                     cx={canopyCenterX}
                     cy={canopyBottomY * 0.42}
                     rx={canopyWidth * 0.34}
                     ry={canopyBottomY * 0.35}
-                    fill="#D2E0C5"
+                    fill={palette.canopy[2]}
                   />
                 </g>
 
@@ -444,7 +574,7 @@ export function HeirloomTree({
                   >
                     <path
                       d="M 0 0 C 8 -10, 20 -10, 26 0 C 20 10, 8 10, 0 0 Z"
-                      fill="#7D9B76"
+                      fill={palette.leaf}
                     />
                   </g>
                 ))}
@@ -477,7 +607,7 @@ export function HeirloomTree({
                       ${layout.trunkCenterX - 110} ${layout.groundY + 8}
                     Z
                   `}
-                  fill="#7D5836"
+                  fill={palette.trunk}
                 />
 
                 {/* Veta sutil del tronco */}
@@ -502,7 +632,7 @@ export function HeirloomTree({
                       layout.trunkForkY - 12
                     }, ${rc.x} ${rc.y + 18}, ${rc.x} ${rc.y - 24}`}
                     fill="none"
-                    stroke="#7D5836"
+                    stroke={palette.trunk}
                     strokeWidth={11}
                     strokeLinecap="round"
                   />
@@ -521,7 +651,7 @@ export function HeirloomTree({
                           key={`${branch.id}-${item.toId}`}
                           d={item.d}
                           fill="none"
-                          stroke={isActive ? '#2D5A3D' : '#855E3B'}
+                          stroke={isActive ? '#2D5A3D' : palette.branch}
                           strokeWidth={isActive ? 6.5 : 5.5}
                           strokeLinecap="round"
                         />
@@ -549,7 +679,7 @@ export function HeirloomTree({
                     <path
                       d={`M ${cl.x1} ${cl.y} Q ${cl.cx} ${cl.y + 10}, ${cl.x2} ${cl.y}`}
                       fill="none"
-                      stroke="#855E3B"
+                      stroke={palette.branch}
                       strokeWidth={6}
                       strokeLinecap="round"
                     />

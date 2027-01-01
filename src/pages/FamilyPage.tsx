@@ -4,6 +4,7 @@ import { useAppStore } from '../store';
 import { Input, Button, Badge, Avatar, Card } from '../shared/components/ui';
 import { EmptyState } from '../shared/components/EmptyState';
 import { Search, Plus, Users } from 'lucide-react';
+import { usePersonPhotoUrls } from '../features/photo/hooks/usePersonPhotoUrls';
 
 export function getPersonPhotoUrl(
   personPhotoUrls: Record<string, string>,
@@ -14,7 +15,8 @@ export function getPersonPhotoUrl(
 
 export function FamilyPage() {
   const navigate = useNavigate();
-  const { persons, relationships, activeTreeId, personPhotoUrls } = useAppStore();
+  const { persons, relationships, photos, activeTreeId, personPhotoUrls } = useAppStore();
+  const resolvedPhotos = usePersonPhotoUrls(photos, activeTreeId, personPhotoUrls);
   const [search, setSearch] = useState('');
   const [lifeStatusFilter, setLifeStatusFilter] = useState<'all' | 'alive' | 'deceased'>('all');
   const [generationFilter, setGenerationFilter] = useState<'all' | number>('all');
@@ -70,7 +72,7 @@ export function FamilyPage() {
   );
 
   const getPhotoUrl = (personId: string) => {
-    return getPersonPhotoUrl(personPhotoUrls, personId);
+    return getPersonPhotoUrl(resolvedPhotos.urls, personId);
   };
 
   if (personsInTree.length === 0) {
@@ -86,6 +88,7 @@ export function FamilyPage() {
 
   return (
     <div className="space-y-6">
+      {resolvedPhotos.failedIds.length > 0 && <p role="alert" className="text-red-700">No se pudieron cargar algunas fotos. Comprueba tu conexión y acceso.</p>}
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

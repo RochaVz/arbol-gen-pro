@@ -4,43 +4,63 @@ import { useAppStore } from '../store';
 import { EmptyState } from '../shared/components/EmptyState';
 import { Image, Download } from 'lucide-react';
 import { Button } from '../shared/components/ui';
+import type { Photo } from '../core/db/schema';
+import { getPhotoBlobs, getSignedPhotoUrl } from '../features/photo/services/photoStorage';
+import { usePhotoUrls } from '../features/photo/hooks/usePhotoUrls';
 
 interface PhotoWithPerson {
   photoId: string;
-  url: string;
+  photo: Photo;
   personId: string;
   personName: string;
-  uploadedAt?: string;
 }
 
 export function PhotosPage() {
   const navigate = useNavigate();
-  const { photos, persons, activeTreeId, personPhotoUrls } = useAppStore();
+  const { photos, persons, activeTreeId } = useAppStore();
   const [selectedFilter, setSelectedFilter] = useState<'all' | string>('all');
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   // Get all photos in active tree
   const photosInTree = useMemo(() => {
-    const result: PhotoWithPerson[] = [];
-    const personsInTree = activeTreeId
-      ? persons.filter((p) => p.treeId === activeTreeId && !p.deletedAt)
-      : persons.filter((p) => !p.deletedAt);
-
-    personsInTree.forEach((person) => {
-      const personPhotos = personPhotoUrls[person.id];
-      if (Array.isArray(personPhotos)) {
-        personPhotos.forEach((url: string, idx: number) => {
-          result.push({
-            photoId: `${person.id}-${idx}`,
-            url,
-            personId: person.id,
-            personName: `${person.firstName} ${person.lastName || ''}`,
-          });
-        });
-      }
+    const people = new Map(persons.filter((p) => !p.deletedAt && (!activeTreeId || p.treeId === activeTreeId)).map((p) => [p.id, p]));
+    return photos.flatMap((photo): PhotoWithPerson[] => {
+      const person = photo.personId ? people.get(photo.personId) : undefined;
+      if (photo.deletedAt || !person || photo.treeId !== person.treeId) return [];
+      return [{ photoId: photo.id, photo, personId: person.id, personName: `${person.firstName} ${person.lastName || ''}` }];
     });
+  }, [photos, persons, activeTreeId]);
+  const photoModels = useMemo(() => photosInTree.map((item) => item.photo), [photosInTree]);
+  const photoResults = usePhotoUrls(photoModels);
 
-    return result;
-  }, [photos, persons, activeTreeId, personPhotoUrls]);
+  const downloadOriginal = async (item: PhotoWithPerson) => {
+    setDownloadError(null);
+    setDownloadingId(item.photoId);
+    try {
+      const blobs = await getPhotoBlobs(item.photoId);
+      let blob = blobs.find((value) => value.kind === 'original' && !value.deletedAt)?.blob;
+      if (!blob && item.photo.r2Key) {
+        const signed = await getSignedPhotoUrl(item.photo.r2Key, 'original');
+        const response = await fetch(signed.url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        blob = await response.blob();
+      }
+      if (!blob) throw new Error('Original no disponible');
+      const url = URL.createObjectURL(blob);
+      const extension = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic' } as Record<string, string>)[blob.type] ?? 'jpg';
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${item.personName}-${item.photoId}.${extension}`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      console.error('[PhotosPage] Error al descargar fotografía', error);
+      setDownloadError('No se pudo descargar la fotografía original. Comprueba tu conexión y acceso.');
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   // Get unique persons with photos
   const personsWithPhotos = useMemo(
@@ -73,6 +93,8 @@ export function PhotosPage() {
 
   return (
     <div className="space-y-6">
+      {photoResults.failedIds.length > 0 && <p role="alert" className="text-red-700">No se pudieron cargar algunas fotos. Comprueba tu conexión y acceso.</p>}
+      {downloadError && <p role="alert" className="text-red-700">{downloadError}</p>}
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-neutral-900 dark:text-white">Fotografías</h1>
@@ -119,7 +141,7 @@ export function PhotosPage() {
             gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
           }}
         >
-          {filteredPhotos.map((photo, idx) => (
+          {filteredPhotos.map((photo) => (
             <div
               key={photo.photoId}
               className="group relative bg-neutral-100 dark:bg-neutral-800 rounded-lg overflow-hidden aspect-square hover:shadow-lg transition-shadow"
@@ -128,11 +150,17 @@ export function PhotosPage() {
               tabIndex={0}
             >
               {/* Image */}
-              <img
-                src={photo.url}
-                alt={photo.personName}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              />
+              {photoResults.urls[photo.photoId] ? (
+                <img
+                  src={photoResults.urls[photo.photoId]}
+                  alt={photo.personName}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center p-4 text-center">
+                  {photoResults.failedIds.includes(photo.photoId) ? 'Foto no disponible' : 'Cargando foto…'}
+                </div>
+              )}
 
               {/* Overlay */}
               <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-colors flex items-end">
@@ -146,12 +174,9 @@ export function PhotosPage() {
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    // Download logic would go here
-                    const link = document.createElement('a');
-                    link.href = photo.url;
-                    link.download = `${photo.personName}-${idx}.jpg`;
-                    link.click();
+                    void downloadOriginal(photo);
                   }}
+                  disabled={downloadingId !== null}
                   className="p-2 bg-white rounded-lg text-neutral-900 hover:bg-neutral-100 shadow-lg transition-colors"
                   title="Descargar"
                 >

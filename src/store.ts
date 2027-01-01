@@ -141,8 +141,6 @@ export const useAppStore = create<AppState>((set, get) => ({
       const events = await eventRepository.list();
       const photos = await photoRepository.list();
 
-      const activeTreeId = get().activeTreeId || trees[0]?.id || '';
-
       // Revoke old URLs
       Object.values(get().personPhotoUrls).forEach((u) => {
         try { URL.revokeObjectURL(u); } catch {}
@@ -164,7 +162,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         })
       );
 
-      set({ trees, persons, relationships, events, photos, personPhotoUrls, activeTreeId, loading: false, canUndo: historyService.canUndo(), canRedo: historyService.canRedo() });
+      set({ trees, persons, relationships, events, photos, personPhotoUrls, activeTreeId: get().activeTreeId || trees[0]?.id || '', loading: false, canUndo: historyService.canUndo(), canRedo: historyService.canRedo() });
     } catch (e) {
       set({ error: String(e), loading: false });
     }

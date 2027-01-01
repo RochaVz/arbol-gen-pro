@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { HelpCircle, ChevronDown, TreePine, Image, Settings, Plus } from 'lucide-react';
+import { sharedPhotosEnabled } from '../features/photo/config';
 
 interface FAQItem {
   id: string;
@@ -42,7 +43,14 @@ const faqItems: FAQItem[] = [
     category: 'arbol',
     question: '¿Puedo reorganizar el árbol?',
     answer:
-      'El árbol se organiza automáticamente en un layout jerárquico. Puedes hacer zoom con la rueda del mouse, arrastrarlo con el botón derecho, y hacer clic en personas para enfocarte en ellas.',
+      'El árbol se organiza automáticamente y se ajusta al ancho de la pantalla. Usa los botones de zoom o pellizca con dos dedos para acercar y alejar; desplázate para explorar y toca un retrato para ver su historia. Puedes elegir otro diseño visual en el selector Diseño.',
+  },
+  {
+    id: 'faq-compartir',
+    category: 'arbol',
+    question: '¿Cómo invito a mi familia a completar el árbol?',
+    answer:
+      `Inicia sesión y sincroniza tu árbol. En Árbol Genealógico, selecciona "Compartir para colaborar", crea el enlace y envíalo por WhatsApp. Cualquier persona con el enlace que inicie sesión podrá editarlo y reenviarlo. El propietario puede revocar el enlace; quienes ya se unieron conservan su acceso. ${sharedPhotosEnabled() ? 'Las fotografías de árboles compartidos se suben al sincronizar y sus miembros pueden verlas y descargarlas.' : 'Por ahora las fotografías no se comparten mediante la invitación.'}`,
   },
   {
     id: 'faq-6',
@@ -63,7 +71,7 @@ const faqItems: FAQItem[] = [
     category: 'general',
     question: '¿Mis datos se sincronizarán entre dispositivos?',
     answer:
-      'Si inicia sesión con tu correo, tus árboles se guardarán en la nube y se sincronizarán en tiempo real. Sin cuenta, todo se guarda localmente en tu navegador.',
+      `Si inicias sesión y tienes conexión, los cambios pendientes se sincronizan con la nube. Sin cuenta, los datos permanecen localmente en tu navegador. ${sharedPhotosEnabled() ? 'Las fotos se suben automáticamente solo en árboles compartidos; las copias locales permanecen. Los originales pueden conservar metadatos como EXIF.' : 'Por ahora las fotografías permanecen en este dispositivo.'}`,
   },
   {
     id: 'faq-9',

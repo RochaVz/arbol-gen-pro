@@ -6,6 +6,7 @@ import { pullChanges } from './pullClient';
 import { getAccessToken, getCurrentUserId } from '../supabase/client';
 import { isUuid } from '../../shared/utils/uuid';
 import { validateRelationshipCandidate } from '../../shared/utils/validation';
+import { uploadSharedPhotos } from '../../features/photo/services/photoStorage';
 
 export type SyncVisualStatus = 'offline' | 'synced' | 'pending' | 'syncing' | 'conflict' | 'error';
 
@@ -88,6 +89,7 @@ export class SyncEngine {
   private started = false;
   private intervalId: ReturnType<typeof setInterval> | null = null;
   private listeners: Array<() => void> = [];
+  private photoError: string | null = null;
   progress: SyncProgress | null = null;
   private progressListener: ((p: SyncProgress | null) => void) | null = null;
 
@@ -102,6 +104,7 @@ export class SyncEngine {
 
   isSyncing(): boolean { return this.syncing; }
   isStarted(): boolean { return this.started; }
+  getPhotoError(): string | null { return this.photoError; }
 
   async syncNow(): Promise<SyncNowResult> {
     if (this.syncing) {
@@ -143,7 +146,6 @@ export class SyncEngine {
 
       if (runnable.length === 0) {
         const pull = await pullChanges();
-        const counts = await readSyncQueueCounts();
         if (!pull.ok) {
           return {
             ok: false,
@@ -158,9 +160,12 @@ export class SyncEngine {
             status: 'error',
           };
         }
+        const photos = await this.uploadSharedPhotos();
+        if (!photos.ok) return { ok: false, message: photos.message, status: 'error' };
+        const counts = await readSyncQueueCounts();
         return { ok: true, message: counts0.pending + counts0.inFlight > 0
           ? 'Operaciones bloqueadas por dependencias.'
-          : 'Todo esta sincronizado.', status: deriveSyncStatus(counts, online, false) };
+          : counts.pending + counts.inFlight > 0 ? 'Fotografías pendientes de registrar.' : 'Todo esta sincronizado.', status: deriveSyncStatus(counts, online, false) };
       }
 
       this.emitProgress({ done: 0, total: runnable.length });
@@ -270,7 +275,6 @@ export class SyncEngine {
         };
       }
 
-      const counts = await readSyncQueueCounts();
       if (invalidRelationshipBlocked) {
         return {
           ok: false,
@@ -278,11 +282,26 @@ export class SyncEngine {
           status: 'error',
         };
       }
+      const photos = await this.uploadSharedPhotos();
+      if (!photos.ok) return { ok: false, message: photos.message, status: 'error' };
+      const counts = await readSyncQueueCounts();
       const status = deriveSyncStatus(counts, online, false);
-      return { ok: true, message: 'Sincronizacion completada.', status };
+      return { ok: true, message: status === 'pending' ? 'Hay cambios pendientes de sincronización.' : 'Sincronizacion completada.', status };
     } finally {
       this.emitProgress(null);
       this.syncing = false;
+    }
+  }
+
+  private async uploadSharedPhotos(): Promise<{ ok: boolean; message: string }> {
+    try {
+      const result = await uploadSharedPhotos();
+      this.photoError = result.ok ? null : result.message ?? 'No se pudieron compartir las fotografías.';
+      return { ok: result.ok, message: result.message ?? '' };
+    } catch (error) {
+      console.error('[SyncEngine] Error al compartir fotografías', error);
+      this.photoError = 'No se pudieron compartir las fotografías. Se reintentará sin borrar las copias locales.';
+      return { ok: false, message: this.photoError };
     }
   }
 

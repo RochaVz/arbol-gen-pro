@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase, isSupabaseConfigured } from '../core/supabase';
 import { ButtonV2 as Button, InputV2 as Input } from '../shared/components/ui';
 import { useToast } from '../shared/hooks/useToast';
+import { INVITATION_TOKEN_KEY, INVITATION_TREE_KEY } from '../features/family-tree/services/treeSharing';
 
 type AuthMode = 'sign-in' | 'sign-up' | 'reset' | 'new-password';
 
@@ -48,6 +49,9 @@ export function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const copy = modeCopy[mode];
+  const destination = () => sessionStorage.getItem(INVITATION_TOKEN_KEY) || sessionStorage.getItem(INVITATION_TREE_KEY)
+    ? '/invitar'
+    : '/';
 
   const continueWithGoogle = async () => {
     if (!supabase || !isSupabaseConfigured()) {
@@ -74,11 +78,15 @@ export function AuthPage() {
 
   useEffect(() => {
     if (!supabase) return;
-    const { data } = supabase.auth.onAuthStateChange((event) => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') setMode('new-password');
+      if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session &&
+        (sessionStorage.getItem(INVITATION_TOKEN_KEY) || sessionStorage.getItem(INVITATION_TREE_KEY))) {
+        navigate('/invitar', { replace: true });
+      }
     });
     return () => data.subscription.unsubscribe();
-  }, []);
+  }, [navigate]);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -104,7 +112,7 @@ export function AuthPage() {
         const { error: updateError } = await supabase.auth.updateUser({ password });
         if (updateError) throw updateError;
         addToast('Contraseña actualizada.', 'success');
-        navigate('/');
+        navigate(destination());
         return;
       }
 
@@ -117,7 +125,7 @@ export function AuthPage() {
         if (signUpError) throw signUpError;
         if (data.session) {
           addToast('Cuenta creada y sesión iniciada.', 'success');
-          navigate('/');
+          navigate(destination());
         } else {
           addToast('Revisa tu correo para confirmar la cuenta.', 'success');
           setMode('sign-in');
@@ -131,7 +139,7 @@ export function AuthPage() {
       });
       if (signInError) throw signInError;
       addToast('Sesión iniciada.', 'success');
-      navigate('/');
+      navigate(destination());
     } catch (cause) {
       setError(friendlyAuthError(cause instanceof Error ? cause : new Error(String(cause))));
     } finally {

@@ -11,7 +11,7 @@ interface HeaderProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Header = React.forwardRef<HTMLDivElement, HeaderProps>(
   ({ className, title, subtitle, actions, children, ...props }, _ref) => {
     const syncStatus = useSyncStatus();
-    const friendlyStatus = describeSyncStatus(syncStatus.status, syncStatus.counts, syncStatus.online);
+    const friendlyStatus = describeSyncStatus(syncStatus.status, syncStatus.counts, syncStatus.online, syncStatus.photoError);
 
     return (
       <header

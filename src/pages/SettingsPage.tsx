@@ -283,16 +283,16 @@ export function SettingsPage() {
               <div>
                 <p className="font-medium text-neutral-900 dark:text-white">Compartir árbol</p>
                 <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                  Crear un enlace de lectura para compartir
+                  Crear o revocar una invitación para editar el árbol activo
                 </p>
               </div>
             </div>
             <Button
               variant="secondary"
-              disabled
+              onClick={() => navigate('/tree')}
               size="sm"
             >
-              Próximamente
+              Abrir árbol
             </Button>
           </div>
         </div>

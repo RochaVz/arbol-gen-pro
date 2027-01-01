@@ -11,6 +11,14 @@ Una aplicación de árbol genealógico familiar colaborativo que permite registr
 - **Collaborative**: Compartir árboles con permisos granulares para familiares
 - **Secure**: Privacidad por diseño con Row Level Security y permisos validados en servidor
 
+### Invitar a familiares
+
+Inicia sesión, sincroniza el árbol y abre **Árbol Genealógico → Compartir para colaborar**. El propietario puede crear un enlace y enviarlo por WhatsApp. Cualquier persona con el enlace puede iniciar sesión y unirse como editora, incluso si otra persona se lo reenvía. El enlace no vence; crear otro o revocarlo impide nuevas incorporaciones con el anterior, pero no elimina el acceso de quienes ya se unieron. Los datos descargados permanecen en el dispositivo del colaborador.
+
+Las fotografías compartidas están desactivadas por defecto: permanecen en cada dispositivo. Al configurar el almacenamiento y establecer `VITE_SHARED_PHOTOS_ENABLED=true` antes de compilar, las fotografías existentes y nuevas de un árbol compartido se suben automáticamente al sincronizar: el original y una miniatura privada generada sin metadatos. Los originales conservan sus metadatos, como EXIF, y quienes tengan acceso al árbol pueden verlos y descargarlos. Un árbol se considera compartido mientras tenga una invitación activa o algún colaborador activo; los árboles privados no suben fotos automáticamente. Las copias locales no se borran al subirlas. Los enlaces temporales de acceso a fotos pueden seguir funcionando hasta 15 minutos después de retirar un permiso; las copias ya descargadas permanecen en los dispositivos.
+
+Para habilitar la colaboración, aplica las migraciones `20261231000000_tree_share_links.sql` y `20261231000100_shared_photo_trees.sql`, y despliega las funciones Edge `sync`, `pull`, `photo-upload` y `photo-signed-url` antes de publicar el frontend. Configura autenticación y un bucket R2 **privado**. Las funciones de fotos requieren los secretos de servidor `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` y `R2_BUCKET`, además de las variables de Supabase habituales; nunca expongas las credenciales R2 en el frontend. Configura CORS en el bucket para permitir `GET` desde el origen exacto de la aplicación, necesario para descargar originales desde el navegador. Consulta la [documentación de CORS de R2](https://developers.cloudflare.com/r2/buckets/cors/).
+
 ## Tecnologías
 
 - **Frontend**: React, TypeScript, Vite, PWA

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   db, eventRepository, personRepository, relationshipRepository, unconfirmedCreateOperations, uuidv7,
   type BaseEntity, type Event, type Person, type Photo, type Relationship,
 } from '../../core/db';
-import { getPhotoBlobs, savePhotoLocally } from '../photo/services/photoStorage';
+import { savePhotoLocally } from '../photo/services/photoStorage';
+import { usePhotoUrls } from '../photo/hooks/usePhotoUrls';
 import { childrenOf, parentsOf, spousesOf } from '../tree/utils/treeLayout';
 import { partialDateToString } from '../../shared/utils/date';
 import { ButtonV2 as Button, InputV2 as Input } from '../../shared/components/ui';
@@ -69,7 +70,6 @@ export function PersonProfileContainer({
   const [extendedAnchorId, setExtendedAnchorId] = useState('');
   const [extendedRelativeId, setExtendedRelativeId] = useState('');
   const [extendedError, setExtendedError] = useState('');
-  const [gallery, setGallery] = useState<Array<{ id: string; url: string }>>([]);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const personPhotos = useMemo(
@@ -78,34 +78,10 @@ export function PersonProfileContainer({
     [photos, personId]
   );
 
-  useEffect(() => {
-    let cancelled = false;
-    const urls: string[] = [];
-    async function loadPhotos() {
-      try {
-        const items: Array<{ id: string; url: string }> = [];
-        for (const photo of personPhotos) {
-          const blobs = await getPhotoBlobs(photo.id);
-          if (cancelled) return;
-          const blob = blobs.find((b) => b.kind === 'thumbnail') ?? blobs[0];
-          const url = blob?.blob ? URL.createObjectURL(blob.blob) : photo.thumbnailUrl ?? photo.url;
-          if (url) {
-            if (blob?.blob) urls.push(url);
-            items.push({ id: photo.id, url });
-          }
-        }
-        if (!cancelled) setGallery(items);
-      } catch (cause) {
-        console.error('[PersonProfile] Error al cargar fotos', cause);
-        if (!cancelled) setError('No se pudieron cargar las fotos.');
-      }
-    }
-    void loadPhotos();
-    return () => {
-      cancelled = true;
-      urls.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, [personPhotos]);
+  const photoResults = usePhotoUrls(personPhotos);
+  const gallery = personPhotos.flatMap((photo) => photoResults.urls[photo.id]
+    ? [{ id: photo.id, url: photoResults.urls[photo.id] }]
+    : []);
 
   const peopleByIds = (ids: string[]) =>
     ids.map((id) => persons.find((p) => p.id === id)).filter((p): p is Person => !!p);
@@ -399,6 +375,7 @@ export function PersonProfileContainer({
   return (
     <>
       {error && !action && <p role="alert" className="text-red-700 p-4">{error}</p>}
+      {photoResults.failedIds.length > 0 && <p role="alert" className="text-red-700 p-4">No se pudieron cargar algunas fotos. Comprueba tu conexión y acceso.</p>}
       <input
         ref={fileInput}
         type="file"
@@ -427,6 +404,7 @@ export function PersonProfileContainer({
         lifeStatus={person.lifeStatus === 'alive' ? 'living' : person.lifeStatus}
         photoUrl={gallery[0]?.url}
         gallery={gallery}
+        photos={personPhotos}
         parents={peopleByIds(parentsOf(person.id, relationships))}
         familyChildren={peopleByIds(childrenOf(person.id, relationships))}
         partners={peopleByIds(spousesOf(person.id, relationships))}

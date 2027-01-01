@@ -23,6 +23,7 @@ function renderPage() {
       <Routes>
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/" element={<div>Inicio</div>} />
+        <Route path="/invitar" element={<div>Invitación pendiente</div>} />
       </Routes>
     </MemoryRouter>
   );
@@ -38,6 +39,7 @@ function fillCredentials() {
 }
 
 beforeEach(() => {
+  sessionStorage.clear();
   vi.clearAllMocks();
   auth.signInWithPassword.mockResolvedValue({ data: { session: {} }, error: null });
   auth.signInWithOAuth.mockResolvedValue({ data: {}, error: null });
@@ -73,6 +75,14 @@ describe('AuthPage', () => {
       password: 'segura123',
     }));
     expect(await screen.findByText('Inicio')).toBeInTheDocument();
+  });
+
+  it('returns to a pending invitation after signing in', async () => {
+    sessionStorage.setItem('arbol-gen-pro:pending-invitation', 'secret');
+    renderPage();
+    fillCredentials();
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    expect(await screen.findByText('Invitación pendiente')).toBeInTheDocument();
   });
 
   it('registers a new account', async () => {

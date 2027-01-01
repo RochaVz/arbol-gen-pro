@@ -170,6 +170,20 @@ Deno.serve(async (req) => {
         detail: `Role '${role}' is not allowed. Allowed roles: ${allowedRoles.join(', ')}`
       }, 403);
     }
+    const { data: tree, error: treeError } = await admin.from('trees').select('owner_id, deleted_at').eq('id', treeId).maybeSingle();
+    if (treeError) return json({ operationId, status: 'failed', errorCode: 'permission_check_failed' }, 500);
+    if (!tree) return json({ operationId, status: 'failed', errorCode: 'missing_tree' }, 404);
+    if (tree.deleted_at !== null && !(entityType === 'treeMembership' && operationType === 'delete' && tree.owner_id === userId)) {
+      return json({ operationId, status: 'failed', errorCode: 'tree_deleted' }, 403);
+    }
+    if (entityType === 'tree' || entityType === 'treeMembership' || entityType === 'treeInvitation') {
+      if (tree.owner_id !== userId) {
+        return json({ operationId, status: 'failed', errorCode: 'tree_owner_required' }, 403);
+      }
+    }
+    if (operationType === 'update' && entityType !== 'tree' && payload?.treeId != null && payload.treeId !== treeId) {
+      return json({ operationId, status: 'failed', errorCode: 'tree_change_forbidden' }, 403);
+    }
     logInfo('Permission check passed', { userId, treeId, role });
   }
 
@@ -270,8 +284,11 @@ Deno.serve(async (req) => {
         });
       }
     } else if (operationType === 'update') {
+      const changes = stripMeta(payload);
+      if (entityType === 'tree') delete changes.owner_id;
+      else delete changes.tree_id;
       const { error } = await admin.from(table).update({
-        ...stripMeta(payload),
+        ...changes,
         server_version: newServerVersion,
         updated_at: now,
         deleted_at: null,

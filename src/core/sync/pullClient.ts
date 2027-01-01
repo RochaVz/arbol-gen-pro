@@ -5,7 +5,7 @@
 import { db } from '../db';
 import type { EntityType } from '../db/schema';
 import type { ChangeLog } from '../db/schema';
-import { getAccessToken } from '../supabase/client';
+import { getAccessToken, supabase } from '../supabase/client';
 import { validateRelationshipCandidate } from '../../shared/utils/validation';
 
 const TABLE_MAP: Record<EntityType, any> = {
@@ -19,6 +19,7 @@ const TABLE_MAP: Record<EntityType, any> = {
 };
 
 const CURSOR_KEY = 'arbol-gen-pro-pull-cursor-v2';
+export const REMOTE_CHANGES_EVENT = 'arbol-gen-pro:remote-changes';
 
 function cursorKey(treeId?: string): string {
   return treeId ? `${CURSOR_KEY}:${encodeURIComponent(treeId)}` : CURSOR_KEY;
@@ -54,6 +55,77 @@ export interface PullResult {
   message?: string;
 }
 
+function notifyRemoteChanges(applied: number): void {
+  if (applied > 0 && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(REMOTE_CHANGES_EVENT));
+  }
+}
+
+async function applyRemoteRow(
+  entityType: EntityType,
+  row: Record<string, unknown>,
+  remoteLogs: ChangeLog[] = [],
+): Promise<'applied' | 'skipped' | string> {
+  const table = TABLE_MAP[entityType];
+  const entity = rowToEntity(row);
+  return db.transaction('rw', table, db.syncOutbox, db.changeLog, async () => {
+    const pending = await db.syncOutbox.where('[entityType+entityId]').equals([entityType, entity.id]).toArray();
+    const existing = await table.get(entity.id);
+    if (pending.some((operation) => operation.status !== 'confirmed') || existing?.localOnly ||
+      (existing?.serverVersion ?? 0) > (entity.serverVersion ?? 0)) return 'skipped';
+    if (entityType === 'relationship' && !entity.deletedAt) {
+      const relationships = await db.relationships.toArray();
+      const validation = validateRelationshipCandidate(
+        entity,
+        relationships.filter((relationship) => relationship.id !== entity.id)
+      );
+      if (!validation.ok) return String(validation.error);
+    }
+    await table.put(entity);
+    const logs = remoteLogs.filter((log) => log.entityType === entityType && log.entityId === entity.id);
+    if (logs.length) await db.changeLog.bulkPut(logs);
+    return 'applied';
+  });
+}
+
+export async function pullTreeSnapshot(treeId: string): Promise<PullResult> {
+  if (!supabase) return { ok: false, applied: 0, cursor: 0, message: 'Supabase no configurado' };
+  const sources: Array<{ entityType: EntityType; table: string }> = [
+    { entityType: 'tree', table: 'trees' },
+    { entityType: 'person', table: 'persons' },
+    { entityType: 'relationship', table: 'relationships' },
+    { entityType: 'event', table: 'events' },
+    { entityType: 'photo', table: 'photos' },
+  ];
+  let applied = 0;
+  const finish = (ok: boolean, message?: string): PullResult => {
+    notifyRemoteChanges(applied);
+    return { ok, applied, cursor: 0, message };
+  };
+  for (const source of sources) {
+    let afterId: string | null = null;
+    do {
+      let query = supabase.from(source.table).select('*')
+        .eq(source.entityType === 'tree' ? 'id' : 'tree_id', treeId)
+        .order('id').limit(200);
+      if (afterId) query = query.gt('id', afterId);
+      const { data, error } = await query;
+      if (error) return finish(false, `No se pudo descargar ${source.table}: ${error.message}`);
+      if (!data) return finish(false, `El servidor no devolvió datos de ${source.table}.`);
+      if (source.entityType === 'tree' && data.length === 0) {
+        return finish(false, 'No se encontró el árbol compartido o no tienes acceso.');
+      }
+      for (const row of data) {
+        const result = await applyRemoteRow(source.entityType, row);
+        if (result === 'applied') applied += 1;
+        else if (result !== 'skipped') return finish(false, `Se rechazó una relación recibida del servidor: ${result}`);
+      }
+      afterId = data.length === 200 ? String(data[data.length - 1].id) : null;
+    } while (afterId);
+  }
+  return finish(true);
+}
+
 export async function pullChanges(treeId?: string): Promise<PullResult> {
   const base = import.meta.env.VITE_SUPABASE_URL;
   if (!base) return { ok: false, applied: 0, cursor: getPullCursor(treeId), message: 'Supabase no configurado' };
@@ -66,6 +138,10 @@ export async function pullChanges(treeId?: string): Promise<PullResult> {
   let applied = 0;
   let hasMore = true;
   let relationshipValidationError: string | null = null;
+  const finish = (result: PullResult): PullResult => {
+    notifyRemoteChanges(applied);
+    return result;
+  };
 
   while (hasMore) {
     const pageCursor = cursor;
@@ -81,16 +157,16 @@ export async function pullChanges(treeId?: string): Promise<PullResult> {
         body: JSON.stringify({ since: cursor, treeId: treeId ?? null, limit: 200 }),
       });
     } catch (e) {
-      return {
+      return finish({
         ok: false,
         applied,
         cursor,
         message: String((e as Error)?.message ?? e),
-      };
+      });
     }
 
     if (!res.ok) {
-      return { ok: false, applied, cursor, message: `HTTP ${res.status}` };
+      return finish({ ok: false, applied, cursor, message: `HTTP ${res.status}` });
     }
 
     const data = await res.json();
@@ -112,44 +188,21 @@ export async function pullChanges(treeId?: string): Promise<PullResult> {
       const table = TABLE_MAP[et as EntityType];
       if (!table) continue;
       for (const row of rows as any[]) {
-        const entity = rowToEntity(row);
-        await db.transaction('rw', table, db.syncOutbox, db.changeLog, async () => {
-          const pending = await db.syncOutbox
-            .where('[entityType+entityId]').equals([et, entity.id]).toArray();
-          const hasPending = pending.some((p) =>
-            p.status === 'pending' || p.status === 'in_flight' || p.status === 'blocked'
-          );
-          if (hasPending) return;
-          if (et === 'relationship' && !entity.deletedAt) {
-            const relationships = await db.relationships.toArray();
-            const validation = validateRelationshipCandidate(
-              entity,
-              relationships.filter((relationship) => relationship.id !== entity.id)
-            );
-            if (!validation.ok) {
-              relationshipValidationError = validation.error as string;
-              return;
-            }
-          }
-          await table.put(entity);
-          const entityLogs = remoteLogs.filter((log: ChangeLog) =>
-            log.entityType === et && log.entityId === entity.id
-          );
-          if (entityLogs.length) await db.changeLog.bulkPut(entityLogs);
-          applied += 1;
-        });
+        const result = await applyRemoteRow(et as EntityType, row, remoteLogs);
+        if (result === 'applied') applied += 1;
+        else if (result !== 'skipped') relationshipValidationError = result;
         if (relationshipValidationError) break;
       }
       if (relationshipValidationError) break;
     }
 
     if (relationshipValidationError) {
-      return {
+      return finish({
         ok: false,
         applied,
         cursor,
         message: `Se rechazó una relación recibida del servidor para proteger el árbol: ${relationshipValidationError}.`,
-      };
+      });
     }
 
     if (nextCursor > cursor) {
@@ -159,5 +212,5 @@ export async function pullChanges(treeId?: string): Promise<PullResult> {
     hasMore = data.hasMore === true && nextCursor > pageCursor;
   }
 
-  return { ok: true, applied, cursor };
+  return finish({ ok: true, applied, cursor });
 }

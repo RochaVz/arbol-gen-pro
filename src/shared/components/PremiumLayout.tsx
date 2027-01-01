@@ -66,7 +66,8 @@ const PremiumLayoutInner: React.FC<PremiumLayoutProps> = ({ children, onLogout, 
   const friendlyStatus = describeSyncStatus(
     syncStatus.status,
     syncStatus.counts,
-    syncStatus.online
+    syncStatus.online,
+    syncStatus.photoError
   );
 
   const footerContent = (

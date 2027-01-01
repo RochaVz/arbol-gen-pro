@@ -2,14 +2,17 @@ import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store';
 import { HeirloomTree } from '../features/family-tree/components/HeirloomTree';
+import { TreeSharing } from '../features/family-tree/components/TreeSharing';
+import { usePersonPhotoUrls } from '../features/photo/hooks/usePersonPhotoUrls';
 import { Button } from '../shared/components/ui';
 import ErrorBoundary from '../shared/components/ErrorBoundary';
 import { Plus, Search } from 'lucide-react';
 
 export function TreePage() {
   const navigate = useNavigate();
-  const { persons, relationships, personPhotoUrls, activeTreeId, trees } = useAppStore();
+  const { persons, relationships, photos, personPhotoUrls, activeTreeId, trees } = useAppStore();
   const [searchTerm, setSearchTerm] = React.useState('');
+  const resolvedPhotos = usePersonPhotoUrls(photos, activeTreeId, personPhotoUrls);
 
   const activeTree = React.useMemo(
     () =>
@@ -46,13 +49,17 @@ export function TreePage() {
 
   if (persons.filter((p) => !p.deletedAt).length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 gap-6 text-center">
-        <p className="text-fg-secondary text-lg">
-          Aún no hay familiares registrados en este álbum.
-        </p>
-        <Button onClick={() => navigate('/')} variant="primary" icon={<Plus className="w-5 h-5" />}>
-          Comenzar mi árbol familiar
-        </Button>
+      <div>
+        {activeTree && <TreeSharing key={activeTree.id} treeId={activeTree.id} />}
+        {resolvedPhotos.failedIds.length > 0 && <p role="alert" className="px-4 py-2 text-red-700">No se pudieron cargar algunas fotos. Comprueba tu conexión y acceso.</p>}
+        <div className="flex flex-col items-center justify-center py-24 gap-6 text-center">
+          <p className="text-fg-secondary text-lg">
+            Aún no hay familiares registrados en este álbum.
+          </p>
+          <Button onClick={() => navigate('/')} variant="primary" icon={<Plus className="w-5 h-5" />}>
+            Comenzar mi árbol familiar
+          </Button>
+        </div>
       </div>
     );
   }
@@ -85,6 +92,8 @@ export function TreePage() {
           )}
         </div>
 
+        {activeTree && <TreeSharing key={activeTree.id} treeId={activeTree.id} />}
+
         <div className="flex-1">
           {personsInTree.length === 0 ? (
             <div className="py-20 text-center space-y-4">
@@ -100,7 +109,7 @@ export function TreePage() {
               treeName={activeTree?.name || 'Nuestra Familia'}
               persons={personsInTree}
               relationships={filteredRelationships}
-              photos={personPhotoUrls}
+              photos={resolvedPhotos.urls}
               treeCenterId={treeCenterId}
               onSelectPerson={(personId) => navigate(`/person/${personId}`)}
             />
