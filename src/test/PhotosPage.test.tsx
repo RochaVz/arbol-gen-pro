@@ -3,8 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../store', () => ({
-  useAppStore: () => ({
-    activeTreeId: 'tree',
+  usePersonStore: (selector: (state: unknown) => unknown) => selector({
     persons: [{ id: 'person', treeId: 'tree', firstName: 'Ana', deletedAt: null }],
     photos: [
       { id: 'one', personId: 'person', treeId: 'tree', deletedAt: null },
@@ -12,6 +11,7 @@ vi.mock('../store', () => ({
       { id: 'deleted', personId: 'person', treeId: 'tree', deletedAt: 1 },
     ],
   }),
+  useTreeStore: (selector: (state: unknown) => unknown) => selector({ activeTreeId: 'tree' }),
 }));
 vi.mock('../features/photo/hooks/usePhotoUrls', () => ({
   usePhotoUrls: () => ({ urls: { one: 'blob:one', two: 'https://example.test/two' }, failedIds: [], loading: false }),

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAppStore } from '../store';
+import { usePersonStore, useTreeStore } from '../store';
 import { HeirloomTree } from '../features/family-tree/components/HeirloomTree';
 import { TreeSharing } from '../features/family-tree/components/TreeSharing';
 import { usePersonPhotoUrls } from '../features/photo/hooks/usePersonPhotoUrls';
@@ -10,9 +10,14 @@ import { Plus, Search } from 'lucide-react';
 
 export function TreePage() {
   const navigate = useNavigate();
-  const { persons, relationships, photos, personPhotoUrls, activeTreeId, trees } = useAppStore();
+  const persons = usePersonStore((state) => state.persons);
+  const relationships = usePersonStore((state) => state.relationships);
+  const photos = usePersonStore((state) => state.photos);
+  const personPhotoUrls = usePersonStore((state) => state.personPhotoUrls);
+  const activeTreeId = useTreeStore((state) => state.activeTreeId);
+  const trees = useTreeStore((state) => state.trees);
   const [searchTerm, setSearchTerm] = React.useState('');
-  const resolvedPhotos = usePersonPhotoUrls(photos, activeTreeId, personPhotoUrls);
+  const resolvedPhotos = usePersonPhotoUrls(photos, activeTreeId ?? '', personPhotoUrls);
 
   const activeTree = React.useMemo(
     () =>

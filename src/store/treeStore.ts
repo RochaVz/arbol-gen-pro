@@ -1,57 +1,54 @@
-import create from 'zustand';
-
-/** Store for managing genealogy trees.
- *  State: active tree, list of trees, selected tree operations.
- *  No sync logic - pure local-first state.
- */
-type TreeId = string;
-
-interface TreeNode {
-  id: TreeId;
-  name: string;
-  description?: string;
-  createdAt: number;
-  updatedAt: number;
-  deletedAt?: number | null;
-  deletedBy?: TreeId | null;
-}
+import { create } from 'zustand';
+import { treeRepository } from '../core/db';
+import type { Tree } from '../core/db';
 
 interface TreeStore {
-  /** Identificador del árbol actualmente activo */
-  activeTreeId: TreeId | null;
-  /** Lista de todos los árboles disponibles */
-  trees: TreeNode[];
-  /** Cargar un árbol por su ID */
-  setActiveTreeId: (id: TreeId | null) => void;
-  /** Agregar un nuevo árbol */
-  addTree: (tree: Omit<TreeNode, 'updatedAt'>) => void;
-  /** Actualizar un árbol existente */
-  updateTree: (id: TreeId, updates: Partial<TreeNode>) => void;
-  /** Eliminar un árbol */
-  removeTree: (id: TreeId, deletedBy?: TreeId) => void;
+  activeTreeId: string | null;
+  trees: Tree[];
+  isLoading: boolean;
+  error: string | null;
+  setActiveTreeId: (id: string | null) => void;
+  load: () => Promise<void>;
+  addTree: (tree: Partial<Omit<Tree, 'id' | 'createdAt' | 'updatedAt'>> & { id: string; name: string }) => Promise<void>;
+  updateTree: (id: string, updates: Partial<Tree>) => Promise<void>;
+  removeTree: (id: string) => Promise<void>;
 }
 
-export const useTreeStore = create<TreeStore>((set) => ({
+export const useTreeStore = create<TreeStore>((set, get) => ({
   activeTreeId: null,
   trees: [],
-  setActiveTreeId: (id: TreeId | null) => set({ activeTreeId: id }),
-  addTree: (tree) =>
-    set((state) => ({
-      trees: [...state.trees, { ...tree, updatedAt: Date.now() }],
-    })),
-  updateTree: (id, updates) =>
-    set((state) => ({
-      trees: state.trees.map((tree) =>
-        tree.id === id ? { ...tree, ...updates, updatedAt: Date.now() } : tree
-      ),
-    })),
-  removeTree: (id, deletedBy) =>
-    set((state) => ({
-      trees: state.trees.map((tree) =>
-        tree.id === id
-          ? { ...tree, deletedAt: Date.now(), deletedBy: deletedBy ?? null, updatedAt: Date.now() }
-          : tree
-      ),
-      activeTreeId: state.activeTreeId === id ? null : state.activeTreeId,
-    })),
+  isLoading: false,
+  error: null,
+  setActiveTreeId: (id) => {
+    if (id) localStorage.setItem('active-tree-id', id);
+    else localStorage.removeItem('active-tree-id');
+    set({ activeTreeId: id });
+  },
+  load: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const trees = await treeRepository.list();
+      const savedId = localStorage.getItem('active-tree-id');
+      const activeTreeId =
+        get().activeTreeId ||
+        (savedId && trees.some((tree) => tree.id === savedId && !tree.deletedAt) ? savedId : null) ||
+        trees.find((tree) => !tree.deletedAt)?.id ||
+        null;
+      set({ trees, activeTreeId, isLoading: false });
+    } catch (error) {
+      set({ error: String(error), isLoading: false });
+    }
+  },
+  addTree: async (tree) => {
+    await treeRepository.create(tree as Tree);
+    await get().load();
+  },
+  updateTree: async (id, updates) => {
+    await treeRepository.update(id, updates);
+    await get().load();
+  },
+  removeTree: async (id) => {
+    await treeRepository.delete(id);
+    await get().load();
+  },
 }));

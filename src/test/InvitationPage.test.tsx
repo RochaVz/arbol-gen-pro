@@ -17,7 +17,12 @@ vi.mock('../core/supabase', () => ({ supabase: { auth: { getSession: mocks.getSe
 vi.mock('../core/db', () => ({ db: { trees: { get: mocks.getTree } } }));
 vi.mock('../core/sync/pullClient', () => ({ pullChanges: mocks.pull, pullTreeSnapshot: mocks.snapshot, setPullCursor: mocks.cursor }));
 vi.mock('../store', () => ({
-  useAppStore: Object.assign(
+  usePersonStore: Object.assign(
+    (selector: (state: { load: typeof mocks.load; error: null }) => unknown) =>
+      selector({ load: mocks.load, error: null }),
+    { getState: () => ({ error: null }) }
+  ),
+  useTreeStore: Object.assign(
     (selector: (state: { load: typeof mocks.load; setActiveTreeId: typeof mocks.select }) => unknown) =>
       selector({ load: mocks.load, setActiveTreeId: mocks.select }),
     { getState: () => ({ error: null, trees: [{ id: 'tree-1' }] }) }

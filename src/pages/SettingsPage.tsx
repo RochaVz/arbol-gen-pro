@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAppStore } from '../store';
+import { usePersonStore, useTreeStore } from '../store';
 import { Button, Card, Modal } from '../shared/components/ui';
 import { useToast } from '../shared/hooks/useToast';
 import { Settings, Moon, Sun, Download, Share2, LogOut } from 'lucide-react';
@@ -35,7 +35,18 @@ function describeRelationshipIssues(issues: BackupImportSummary['replacementRela
 
 export function SettingsPage() {
   const navigate = useNavigate();
-  const { trees, persons, relationships, events, activeTreeId, setActiveTreeId, load } = useAppStore();
+  const trees = useTreeStore((state) => state.trees);
+  const activeTreeId = useTreeStore((state) => state.activeTreeId);
+  const setActiveTreeId = useTreeStore((state) => state.setActiveTreeId);
+  const treeLoad = useTreeStore((state) => state.load);
+  const persons = usePersonStore((state) => state.persons);
+  const relationships = usePersonStore((state) => state.relationships);
+  const events = usePersonStore((state) => state.events);
+  const personLoad = usePersonStore((state) => state.load);
+  const load = async () => {
+    await treeLoad();
+    await personLoad();
+  };
   const { addToast } = useToast();
 
   const [darkMode, setDarkMode] = useState(() => {

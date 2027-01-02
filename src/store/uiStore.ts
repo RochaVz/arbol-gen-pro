@@ -1,4 +1,4 @@
-import create from 'zustand';
+import { create } from 'zustand';
 
 /** Store for managing UI state.
  *  State: dark mode, selected tree, toasts, loading states.
@@ -7,16 +7,12 @@ import create from 'zustand';
 interface UiStore {
   /** Modo oscuro */
   darkMode: boolean;
-  /** Árbol activo seleccionado */
-  activeTreeId: string | null;
   /** Notificaciones/toasts */
   toasts: Array<{ id: string; message: string; type: 'success' | 'error' | 'info'; duration?: number }>;
   /** Indicador de carga global */
   isLoading: boolean;
   /** Establecer modo oscuro */
   setDarkMode: (dark: boolean) => void;
-  /** Establecer árbol activo */
-  setActiveTreeId: (id: string | null) => void;
   /** Agregar un toast/notificación */
   addToast: (message: string, type: 'success' | 'error' | 'info', duration?: number) => void;
   /** Remover un toast por ID */
@@ -29,11 +25,9 @@ interface UiStore {
 
 export const useUiStore = create<UiStore>((set) => ({
   darkMode: false,
-  activeTreeId: null,
   toasts: [],
   isLoading: false,
   setDarkMode: (dark: boolean) => set({ darkMode: dark }),
-  setActiveTreeId: (id: string | null) => set({ activeTreeId: id }),
   addToast: (message, type, duration) =>
     set((state) => ({
       toasts: [...state.toasts, { id: Date.now().toString(), message, type, duration }],

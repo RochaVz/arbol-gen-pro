@@ -1,11 +1,15 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { useAppStore } from '../store';
+import { usePersonStore } from '../store';
 import { PersonProfileContainer } from '../features/person/PersonProfileContainer';
 
 export function PersonPage() {
   const { personId } = useParams<{ personId: string }>();
   const navigate = useNavigate();
-  const { persons, relationships, events, photos, load } = useAppStore();
+  const persons = usePersonStore((state) => state.persons);
+  const relationships = usePersonStore((state) => state.relationships);
+  const events = usePersonStore((state) => state.events);
+  const photos = usePersonStore((state) => state.photos);
+  const load = usePersonStore((state) => state.load);
 
   if (!personId) {
     navigate('/tree');

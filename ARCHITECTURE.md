@@ -1,5 +1,8 @@
 # ARCHITECTURE.md
 
+> Estado simplificado vigente: ver [ARCHITECTURE-SIMPLE.md](ARCHITECTURE-SIMPLE.md).
+> La aplicación usa almacenamiento local-first con Dexie/IndexedDB y no inicia un motor automático de sincronización.
+
 ## Visión General
 
 ARBOL-GEN-PRO es una aplicación de árbol genealógico familiar construida con React, TypeScript y Vite, diseñada para funcionar completamente offline-first (local-first) y ser instalable como PWA.

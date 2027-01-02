@@ -1,41 +1,33 @@
-import { create } from 'zustand'
+import { create } from 'zustand';
 
-interface MockAppState {
-  trees: any[]
-  persons: any[]
-  relationships: any[]
-  events: any[]
-  photos: any[]
-  personPhotoUrls: Record<string, string>
-  activeTreeId: string
-  loading: boolean
-  error: string | null
-  canUndo: boolean
-  canRedo: boolean
-  undo: () => any
-  redo: () => any
-  setActiveTreeId: (id: string) => void
-  load: () => Promise<void>
-  addParent: (op: any) => Promise<void>
-  addChild: (op: any) => Promise<void>
+interface MockPersonState {
+  persons: unknown[];
+  relationships: unknown[];
+  events: unknown[];
+  photos: unknown[];
+  personPhotoUrls: Record<string, string>;
+  load: () => Promise<void>;
 }
 
-export const useAppStore = create<MockAppState>((set) => ({
-  trees: [],
+interface MockTreeState {
+  trees: unknown[];
+  activeTreeId: string | null;
+  setActiveTreeId: (id: string | null) => void;
+  load: () => Promise<void>;
+}
+
+export const usePersonStore = create<MockPersonState>((set) => ({
   persons: [],
   relationships: [],
   events: [],
   photos: [],
   personPhotoUrls: {},
-  activeTreeId: '',
-  loading: false,
-  error: null,
-  canUndo: false,
-  canRedo: false,
-  undo: () => null,
-  redo: () => null,
-  setActiveTreeId: (id: string) => set({ activeTreeId: id }),
-  load: async () => {},
-  addParent: async () => {},
-  addChild: async () => {},
-}))
+  load: async () => set({}),
+}));
+
+export const useTreeStore = create<MockTreeState>((set) => ({
+  trees: [],
+  activeTreeId: null,
+  setActiveTreeId: (id) => set({ activeTreeId: id }),
+  load: async () => set({}),
+}));

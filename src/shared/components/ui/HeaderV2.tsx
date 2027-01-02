@@ -60,16 +60,13 @@ export const Header = React.forwardRef<HTMLDivElement, HeaderProps>(
             )}
 
             {/* Sync status indicator */}
-            <button
-              type="button"
-              onClick={() => { if (!syncStatus.syncing) void syncStatus.syncNow(); }}
-              disabled={syncStatus.syncing || !syncStatus.online}
+            <div
               className="hidden sm:block max-w-[280px] text-right text-sm disabled:cursor-not-allowed"
               aria-label={`${friendlyStatus.label}. ${friendlyStatus.detail}`}
             >
               <span className="block font-semibold text-slate-800">{friendlyStatus.label}</span>
               <span className="block mt-0.5 text-xs text-slate-500">{friendlyStatus.detail}</span>
-            </button>
+            </div>
 
             {children}
           </div>

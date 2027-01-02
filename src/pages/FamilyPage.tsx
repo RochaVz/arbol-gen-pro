@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAppStore } from '../store';
+import { usePersonStore, useTreeStore } from '../store';
 import { Input, Button, Badge, Avatar, Card } from '../shared/components/ui';
 import { EmptyState } from '../shared/components/EmptyState';
 import { Search, Plus, Users } from 'lucide-react';
@@ -15,8 +15,12 @@ export function getPersonPhotoUrl(
 
 export function FamilyPage() {
   const navigate = useNavigate();
-  const { persons, relationships, photos, activeTreeId, personPhotoUrls } = useAppStore();
-  const resolvedPhotos = usePersonPhotoUrls(photos, activeTreeId, personPhotoUrls);
+  const persons = usePersonStore((state) => state.persons);
+  const relationships = usePersonStore((state) => state.relationships);
+  const photos = usePersonStore((state) => state.photos);
+  const personPhotoUrls = usePersonStore((state) => state.personPhotoUrls);
+  const activeTreeId = useTreeStore((state) => state.activeTreeId);
+  const resolvedPhotos = usePersonPhotoUrls(photos, activeTreeId ?? '', personPhotoUrls);
   const [search, setSearch] = useState('');
   const [lifeStatusFilter, setLifeStatusFilter] = useState<'all' | 'alive' | 'deceased'>('all');
   const [generationFilter, setGenerationFilter] = useState<'all' | number>('all');

@@ -1,98 +1,96 @@
-import create from 'zustand';
+import { create } from 'zustand';
+import {
+  eventRepository,
+  personRepository,
+  photoRepository,
+  relationshipRepository,
+} from '../core/db';
+import type { Event, Person, Photo, Relationship } from '../core/db';
+import { getPhotoBlobs } from '../features/photo/services/photoStorage';
 
-/** State interface for the person store. */
-interface PersonStoreState {
-  /** Personas del árbol activo */
-  persons: PersonNode[];
-  /** Relaciones familiares */
-  relationships: Array<{ id: string; person1Id: PersonId; person2Id: PersonId; type: string; startDate?: number }>;
-  /** Eventos de vida */
-  events: Array<{ id: string; type: string; title?: string; date?: number; place?: string }>;
-  /** Fotos del árbol activo */
-  photos: Array<{ id: string; url: string; kind: 'original' | 'optimized' | 'thumbnail'; isPrimary: boolean }>;
-  /** ID de la persona seleccionada */
-  selectedPersonId: PersonId | null;
+interface PersonStore {
+  persons: Person[];
+  relationships: Relationship[];
+  events: Event[];
+  photos: Photo[];
+  personPhotoUrls: Record<string, string>;
+  selectedPersonId: string | null;
+  isLoading: boolean;
+  error: string | null;
+  setSelectedPerson: (id: string | null) => void;
+  load: () => Promise<void>;
+  addPerson: (person: Person) => Promise<void>;
+  updatePerson: (id: string, updates: Partial<Person>) => Promise<void>;
+  removePerson: (id: string) => Promise<void>;
+  addRelationship: (relationship: Relationship) => Promise<void>;
+  addEvent: (event: Event) => Promise<void>;
+  addPhoto: (photo: Photo) => Promise<void>;
 }
 
-/** Actions interface for the person store. */
-interface PersonStoreActions {
-  /** Seleccionar una persona */
-  setSelectedPerson: (id: PersonId | null) => void;
-  /** Agregar una nueva persona */
-  addPerson: (person: Omit<PersonNode, 'updatedAt'>) => void;
-  /** Actualizar una persona */
-  updatePerson: (id: PersonId, updates: Partial<PersonNode>) => void;
-  /** Eliminar una persona */
-  removePerson: (id: PersonId, deletedBy?: PersonId) => void;
-  /** Agregar una relación */
-  addRelationship: (rel: { id: string; person1Id: PersonId; person2Id: PersonId; type: string; startDate?: number }) => void;
-  /** Agregar un evento */
-  addEvent: (event: { id: string; type: string; title?: string; date?: number; place?: string }) => void;
-  /** Agregar una foto */
-  addPhoto: (photo: { id: string; url: string; kind: 'original' | 'optimized' | 'thumbnail'; isPrimary: boolean }) => void;
-}
-
-/** Complete PersonStore type combining state and actions. */
-type PersonStore = PersonStoreState & PersonStoreActions;
-
-/** Node interface for person data. */
-interface PersonNode {
-  id: PersonId;
-  treeId: string;
-  firstName: string;
-  lastName?: string;
-  sex?: 'male' | 'female' | 'other' | 'unknown';
-  birthDate?: number; // PartialDate as timestamp
-  deathDate?: number | null;
-  birthplace?: string;
-  deathplace?: string;
-  biography?: string;
-  notes?: string;
-  deletedAt?: number | null;
-  deletedBy?: PersonId | null;
-}
-
-/** Store for managing genealogy persons.
- *  State: persons, relationships, events, photos of the active tree.
- *  Pure local-first state - no sync logic.
- */
-type PersonId = string;
-
-export const usePersonStore = create<PersonStore>((set) => ({
+export const usePersonStore = create<PersonStore>((set, get) => ({
   persons: [],
   relationships: [],
   events: [],
   photos: [],
+  personPhotoUrls: {},
   selectedPersonId: null,
-  setSelectedPerson: (id: PersonId | null) => set({ selectedPersonId: id }),
-  addPerson: (person) =>
-    set((state) => ({
-      persons: [...state.persons, { ...person, updatedAt: Date.now() }],
-    })),
-  updatePerson: (id, updates) =>
-    set((state) => ({
-      persons: state.persons.map((person) =>
-        person.id === id ? { ...person, ...updates, updatedAt: Date.now() } : person
-      ),
-    })),
-  removePerson: (id, deletedBy) =>
-    set((state) => ({
-      persons: state.persons.map((person) =>
-        person.id === id
-          ? { ...person, deletedAt: Date.now(), deletedBy: deletedBy ?? null, updatedAt: Date.now() }
-          : person
-      ),
-    })),
-  addRelationship: (rel) =>
-    set((state) => ({
-      relationships: [...state.relationships, rel],
-    })),
-  addEvent: (event) =>
-    set((state) => ({
-      events: [...state.events, event],
-    })),
-  addPhoto: (photo) =>
-    set((state) => ({
-      photos: [...state.photos, photo],
-    })),
+  isLoading: false,
+  error: null,
+  setSelectedPerson: (id) => set({ selectedPersonId: id }),
+  load: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const [persons, relationships, events, photos] = await Promise.all([
+        personRepository.list(),
+        relationshipRepository.list(),
+        eventRepository.list(),
+        photoRepository.list(),
+      ]);
+
+      Object.values(get().personPhotoUrls).forEach((url) => {
+        try { URL.revokeObjectURL(url); } catch { /* The URL may already be revoked. */ }
+      });
+
+      const personPhotoUrls: Record<string, string> = {};
+      await Promise.all(persons.map(async (person) => {
+        const photo = photos
+          .filter((item) => item.personId === person.id && !item.deletedAt)
+          .sort((a, b) => b.createdAt - a.createdAt)[0];
+        if (!photo) return;
+        try {
+          const blobs = await getPhotoBlobs(photo.id);
+          const thumbnail = blobs.find((item) => item.kind === 'thumbnail') ?? blobs[0];
+          if (thumbnail?.blob) personPhotoUrls[person.id] = URL.createObjectURL(thumbnail.blob);
+        } catch { /* A missing local blob should not block the domain data load. */ }
+      }));
+
+      set({ persons, relationships, events, photos, personPhotoUrls, isLoading: false });
+    } catch (error) {
+      set({ error: String(error), isLoading: false });
+    }
+  },
+  addPerson: async (person) => {
+    await personRepository.create(person);
+    await get().load();
+  },
+  updatePerson: async (id, updates) => {
+    await personRepository.update(id, updates);
+    await get().load();
+  },
+  removePerson: async (id) => {
+    await personRepository.delete(id);
+    await get().load();
+  },
+  addRelationship: async (relationship) => {
+    await relationshipRepository.create(relationship);
+    await get().load();
+  },
+  addEvent: async (event) => {
+    await eventRepository.create(event);
+    await get().load();
+  },
+  addPhoto: async (photo) => {
+    await photoRepository.create(photo);
+    await get().load();
+  },
 }));

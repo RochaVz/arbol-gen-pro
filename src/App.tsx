@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { supabase } from './core/supabase';
-import { useAppStore } from './store';
+import { usePersonStore } from './store';
+import { useTreeStore } from './store';
 import { useToastStore } from './shared/hooks/useToast';
-import { PremiumLayout } from './shared/components/PremiumLayout';
+import { AppLayout } from './shared/components/AppLayout';
 import { Toast } from './shared/components/ui';
-import { REMOTE_CHANGES_EVENT } from './core/sync/pullClient';
 
 const HomePage = lazy(() => import('./pages/HomePage').then((module) => ({ default: module.HomePage })));
 const TreePage = lazy(() => import('./pages/TreePage').then((module) => ({ default: module.TreePage })));
@@ -19,7 +19,8 @@ const InvitationPage = lazy(() => import('./pages/InvitationPage').then((module)
 
 function AppShell() {
   const navigate = useNavigate();
-  const load = useAppStore((s) => s.load);
+  const treeLoad = useTreeStore((state) => state.load);
+  const personLoad = usePersonStore((state) => state.load);
   const { toasts, removeToast, addToast } = useToastStore();
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
 
@@ -45,13 +46,10 @@ function AppShell() {
     return () => { mounted = false; sub.subscription.unsubscribe(); };
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
-
   useEffect(() => {
-    const refresh = () => { void load(); };
-    window.addEventListener(REMOTE_CHANGES_EVENT, refresh);
-    return () => window.removeEventListener(REMOTE_CHANGES_EVENT, refresh);
-  }, [load]);
+    void treeLoad();
+    void personLoad();
+  }, [treeLoad, personLoad]);
 
   const handleSignOut = async () => {
     if (!supabase) return;
@@ -65,7 +63,7 @@ function AppShell() {
   };
 
   return (
-    <PremiumLayout
+    <AppLayout
       userEmail={sessionEmail}
       onLogin={supabase ? () => navigate('/auth') : undefined}
       onLogout={supabase && sessionEmail ? handleSignOut : undefined}
@@ -94,7 +92,7 @@ function AppShell() {
           </div>
         ))}
       </div>
-    </PremiumLayout>
+    </AppLayout>
   );
 }
 

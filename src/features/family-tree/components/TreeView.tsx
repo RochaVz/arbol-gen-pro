@@ -16,8 +16,9 @@ const MIN_ZOOM = 0.4;
 const MAX_ZOOM = 2;
 const MINIMAP_SIZE = 150;
 
-const getYearText = (val?: number | null): string | null => {
+const getYearText = (val?: number | { year: number } | null): string | null => {
   if (!val) return null;
+  if (typeof val === 'object') return String(val.year);
   if (val > 0 && val < 3000) return String(val);
   const year = new Date(val).getFullYear();
   return Number.isFinite(year) ? String(year) : null;

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAppStore } from '../store';
+import { usePersonStore, useTreeStore } from '../store';
 import { EmptyState } from '../shared/components/EmptyState';
 import { Image, Download } from 'lucide-react';
 import { Button } from '../shared/components/ui';
@@ -17,7 +17,9 @@ interface PhotoWithPerson {
 
 export function PhotosPage() {
   const navigate = useNavigate();
-  const { photos, persons, activeTreeId } = useAppStore();
+  const photos = usePersonStore((state) => state.photos);
+  const persons = usePersonStore((state) => state.persons);
+  const activeTreeId = useTreeStore((state) => state.activeTreeId);
   const [selectedFilter, setSelectedFilter] = useState<'all' | string>('all');
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);

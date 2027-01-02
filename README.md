@@ -5,7 +5,7 @@ Una aplicación de árbol genealógico familiar colaborativo que permite registr
 ## Características
 
 - **Tree Management**: Crear y gestionar árboles genealógicos familiares
-- **Offline-First**: Trabajar completamente sin conexión con sincronización automática cuando se recupere la conexión
+- **Local-first**: Trabajar completamente sin conexión; los datos se conservan en IndexedDB
 - **PWA Installable**: Instalar como aplicación nativa en dispositivos móviles y escritorio
 - **Photo Integration**: Incorporar, comprimir y optimizar fotografías familiares
 - **Collaborative**: Compartir árboles con permisos granulares para familiares
@@ -25,7 +25,7 @@ Para habilitar la colaboración, aplica las migraciones `20261231000000_tree_sha
 - **Almacenamiento Local**: IndexedDB con Dexie.js
 - **Backend**: Supabase (Auth, PostgreSQL, Row Level Security)
 - **Gestión de Imágenes**: Compresión en navegador, versiones optimizadas, Cloudflare R2 para almacenamiento
-- **Sincronización**: Cola persistente de cambios, reintentos, resolución de conflictos
+- **Sincronización**: Deshabilitada de forma automática; Supabase queda disponible para funciones futuras y aceptación de invitaciones
 
 ## Instalación
 

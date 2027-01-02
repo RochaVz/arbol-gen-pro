@@ -1,13 +1,24 @@
 import { useNavigate } from 'react-router-dom';
 import { PremiumHome } from '../shared/components/PremiumHome';
-import { useAppStore } from '../store';
+import { usePersonStore, useTreeStore } from '../store';
 import { treeRepository, personRepository, uuidv7 } from '../core/db';
 import { getCurrentUserId } from '../core/supabase';
 import { useToast } from '../shared/hooks/useToast';
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { trees, persons, events, photos, activeTreeId, load, setActiveTreeId } = useAppStore();
+  const trees = useTreeStore((state) => state.trees);
+  const activeTreeId = useTreeStore((state) => state.activeTreeId);
+  const setActiveTreeId = useTreeStore((state) => state.setActiveTreeId);
+  const treeLoad = useTreeStore((state) => state.load);
+  const persons = usePersonStore((state) => state.persons);
+  const events = usePersonStore((state) => state.events);
+  const photos = usePersonStore((state) => state.photos);
+  const personLoad = usePersonStore((state) => state.load);
+  const load = async () => {
+    await treeLoad();
+    await personLoad();
+  };
   const { addToast } = useToast();
 
   const personsInTree = activeTreeId

@@ -295,3 +295,15 @@ FASE 1 (Duplicación) → FASE 2 (Datos) → FASE 3 (Estado) → FASE 4 (Sync) �
 ---
 
 *Documento generado como parte de la reingeniería de arquitectura de ARBOL-GEN-PRO. Fecha: 23/11/2026.*
+
+## Estado al 1 de enero de 2027
+
+Las fases 3 a 6 han sido aplicadas sobre el repositorio:
+
+- Store dividido por dominio y eliminado `src/store.ts`.
+- Motor automático de sincronización eliminado.
+- Dependencias i18n no usadas eliminadas.
+- Un único `AppLayout` reemplaza los layouts duplicados.
+- Build y pruebas verdes.
+
+La Fase 7 corresponde a validación final y actualización documental.

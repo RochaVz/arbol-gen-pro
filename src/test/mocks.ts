@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 
-// Mock for useAppStore - simplified version for testing PersonNode
-const useAppStoreMock = {
+// Mocks for focused store tests.
+const usePersonStoreMock = {
   persons: [],
   setPersons: jest.fn(),
   addPerson: jest.fn(),
@@ -12,6 +12,6 @@ const useAppStoreMock = {
 }
 
 // Export mock for use in tests
-export const mockUseAppStore = () => ({
-  ...useAppStoreMock,
+export const mockUsePersonStore = () => ({
+  ...usePersonStoreMock,
 })

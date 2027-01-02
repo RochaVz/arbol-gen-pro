@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { db } from '../core/db';
 import { supabase } from '../core/supabase';
 import { pullChanges, pullTreeSnapshot, setPullCursor } from '../core/sync/pullClient';
-import { useAppStore } from '../store';
+import { usePersonStore, useTreeStore } from '../store';
 import { sharedPhotosEnabled } from '../features/photo/config';
 import {
   acceptTreeShareLink,
@@ -20,8 +20,9 @@ export function InvitationPage() {
   const [checking, setChecking] = useState(!!supabase);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(() => supabase ? '' : 'La sincronización remota no está configurada.');
-  const load = useAppStore((state) => state.load);
-  const setActiveTreeId = useAppStore((state) => state.setActiveTreeId);
+  const treeLoad = useTreeStore((state) => state.load);
+  const personLoad = usePersonStore((state) => state.load);
+  const setActiveTreeId = useTreeStore((state) => state.setActiveTreeId);
 
   useEffect(() => {
     if (fragmentToken) {
@@ -65,9 +66,10 @@ export function InvitationPage() {
       if (!result.ok) throw new Error(result.message || 'No se pudieron sincronizar los cambios.');
       const tree = await db.trees.get(treeId);
       if (!tree || tree.deletedAt) throw new Error('No se pudo cargar el árbol compartido.');
-      await load();
-      const state = useAppStore.getState();
-      if (state.error || !state.trees.some((item) => item.id === treeId)) {
+      await treeLoad();
+      await personLoad();
+      const state = useTreeStore.getState();
+      if (usePersonStore.getState().error || !state.trees.some((item) => item.id === treeId)) {
         throw new Error('El árbol se descargó, pero no se pudo abrir. Inténtalo nuevamente.');
       }
       setActiveTreeId(treeId);
